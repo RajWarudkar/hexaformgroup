@@ -2576,7 +2576,7 @@
   <a href="https://wa.me/919322306383" target="_blank" rel="noopener" aria-label="WhatsApp" style="position:fixed;right:18px;bottom:18px;z-index:250;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;background:#25D366;color:#08290F;font-size:13px;font-weight:500;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);" style-hover="background:#1FB958;color:#08290F;">WhatsApp</a>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;workLayout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Staggered cards&quot;,&quot;Bento grid&quot;,&quot;Project index&quot;],&quot;default&quot;:&quot;Staggered cards&quot;,&quot;tsType&quot;:&quot;'Staggered cards' | 'Bento grid' | 'Project index'&quot;,&quot;section&quot;:&quot;Work section&quot;},&quot;contactKey&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Mail (Web3Forms keys)&quot;},&quot;careerKey&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Mail (Web3Forms keys)&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;workLayout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Staggered cards&quot;,&quot;Bento grid&quot;,&quot;Project index&quot;],&quot;default&quot;:&quot;Staggered cards&quot;,&quot;tsType&quot;:&quot;'Staggered cards' | 'Bento grid' | 'Project index'&quot;,&quot;section&quot;:&quot;Work section&quot;},&quot;contactKey&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;9193c78d-91c0-43ef-820d-72025f0e8fec&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Mail (Web3Forms keys)&quot;},&quot;careerKey&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;9193c78d-91c0-43ef-820d-72025f0e8fec&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Mail (Web3Forms keys)&quot;}}">
 class Component extends DCLogic {
   state = { fallbackHref: '', careerOpen: false, careerSent: false, careerSending: false, careerErr: '', role: 'Formwork design engineer', resumeName: '', sending: false, err: '', modal: null, wallI: 0, work: 0, sent: false, type: 'New build', fileCount: 0, fileName: '', menu: false, story: 0 };
   componentDidMount() {
@@ -3416,13 +3416,19 @@ class Component extends DCLogic {
     fd.set('subject', fd.get('_subject')); fd.delete('_subject');
     fd.set('from_name', 'Hexaform website');
     fd.set('access_key', key);
-    fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd, headers: { Accept: 'application/json' } })
+    const files = []; fd.forEach(function (v, k) { if (v instanceof File && v.size > 0) files.push([k, v.name]); });
+    const send = (body, retried) => fetch('https://api.web3forms.com/submit', { method: 'POST', body: body, headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then((res) => {
-        if (res.ok && res.j.success === true) { const o = { fallbackHref: '' }; o[sendKey] = false; o[doneKey] = true; this.setState(o); }
-        else fail((res.j && res.j.message) || 'The message could not be delivered.');
-      })
-      .catch(() => fail('Could not reach the mail service. Open the website from its web address and check your connection.'));
+        if (res.ok && res.j.success === true) { const o = { fallbackHref: '' }; o[sendKey] = false; o[doneKey] = true; this.setState(o); return; }
+        if (!retried && files.length) {
+          const fd2 = new FormData(); body.forEach(function (v, k) { if (!(v instanceof File)) fd2.append(k, v); });
+          fd2.set('Attachment', files.map(function (f) { return f[1]; }).join(', ') + ' (file could not be attached online; ask the sender to email it)');
+          return send(fd2, true);
+        }
+        fail((res.j && res.j.message) || 'The message could not be delivered.');
+      });
+    send(fd, false).catch(() => fail('Could not reach the mail service. Open the website from its web address and check your connection.'));
   }
   renderVals() {
     const s = this.state;
