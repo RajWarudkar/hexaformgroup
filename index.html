@@ -2041,6 +2041,14 @@
     [data-hztrack] > *{scroll-snap-align:start;}
     [data-hzbarwrap]{display:none !important;}
   }
+  @media (min-width:760px){
+    [data-svgrid]{grid-template-columns:minmax(0,1fr) minmax(0,2fr) !important;align-items:start;}
+    [data-svgrid] > [data-svleft]{position:sticky;top:clamp(72px,14vh,140px);}
+    [data-svgrid] > div:last-child{grid-column:auto !important;}
+    [data-svitem]{min-height:60vh;align-content:center;box-sizing:border-box;padding:48px 0 !important;opacity:.32;transition:opacity 500ms;}
+    [data-svitem]:first-child{border-top:1px solid rgba(255,255,255,.1);}
+    [data-svitem][data-on]{opacity:1;}
+  }
   [data-step]{opacity:.4;transition:opacity 500ms;cursor:pointer;}
   [data-step][data-on]{opacity:1;}
   [data-step][data-on] [data-sd]{grid-template-rows:1fr !important;}
@@ -2186,14 +2194,14 @@
   </section>
 
   <section id="services" data-label="Services" style="background:#0B0B0C;padding:0 clamp(20px,4vw,64px) clamp(80px,14vh,180px);">
-    <div style="max-width:1600px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px 64px;padding-top:clamp(64px,10vh,120px);border-top:1px solid rgba(255,255,255,.1);">
-      <div>
+    <div data-svgrid="1" style="max-width:1600px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px 64px;padding-top:clamp(64px,10vh,120px);border-top:1px solid rgba(255,255,255,.1);">
+      <div data-svleft="1">
         <span style="font-size: 20px; color: #8A8A85">Services</span>
         <h2 data-rvl="1" style="margin:20px 0 0;font-size:clamp(32px,3.4vw,56px);line-height:1.05;font-weight:400;letter-spacing:-0.045em;"><span style="display:block;overflow:hidden;"><span data-ln="1">One desk,</span></span><span style="display:block;overflow:hidden;"><span data-ln="1" style="transition-delay:110ms;">the whole system.</span></span></h2>
       </div>
       <div style="grid-column:span 2;min-width:0;">
         <sc-for list="{{ services }}" as="s" hint-placeholder-count="7">
-          <div data-rv="1" style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 20px;padding:24px 0;border-bottom:1px solid rgba(255,255,255,.1);">
+          <div data-svitem="1" style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 20px;padding:24px 0;border-bottom:1px solid rgba(255,255,255,.1);">
             <span style="font-size:13px;color:#6E6E6A;padding-top:6px;">{{ s.n }}</span>
             <span style="font-size:clamp(20px,1.8vw,26px);font-weight:400;letter-spacing:-0.005em;word-spacing:0.08em;">{{ s.t }}</span>
             <span></span>
@@ -2634,6 +2642,13 @@ class Component extends DCLogic {
     size(); onScroll();
     setTimeout(function () { size(); onScroll(); }, 700);
     this._shell3d();
+    const svs = D.querySelectorAll('[data-svitem]');
+    if (svs.length) {
+      const svOn = function (el) { svs.forEach(function (x) { x.toggleAttribute('data-on', x === el); }); };
+      svOn(svs[0]);
+      this._svio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) svOn(e.target); }); }, { rootMargin: '-45% 0px -45% 0px' });
+      svs.forEach((el) => this._svio.observe(el));
+    }
   }
   _shell3d() {
     const D = document, sec = D.querySelector('[data-shell]');
@@ -3092,6 +3107,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     if (this._shDispose) this._shDispose();
+    if (this._svio) this._svio.disconnect();
     clearInterval(this._t);
     if (this._io) this._io.disconnect();
     if (this._co) this._co.disconnect();
