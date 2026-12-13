@@ -2041,11 +2041,24 @@
     [data-hztrack] > *{scroll-snap-align:start;}
     [data-hzbarwrap]{display:none !important;}
   }
-  @media (max-width:1000px){
-    [data-steps]{grid-template-columns:1fr !important;gap:0 !important;}
-    [data-steps] > div{grid-template-columns:48px minmax(0,1fr);column-gap:16px;row-gap:8px !important;padding:22px 0 26px !important;border-top:1px solid rgba(11,11,12,.18) !important;}
-    [data-steps] > div > span:first-child{grid-row:span 2;padding-top:5px;}
-    [data-steps] > div:last-child{border-bottom:1px solid rgba(11,11,12,.18);}
+  [data-step]{opacity:.4;transition:opacity 500ms;cursor:pointer;}
+  [data-step][data-on]{opacity:1;}
+  [data-step][data-on] [data-sd]{grid-template-rows:1fr !important;}
+  [data-step][data-on] [data-stepn]{font-weight:600;}
+  [data-shok]{opacity:0;transform:translate(-50%,10px) scale(.94);transition:opacity 500ms,transform 600ms cubic-bezier(.16,1,.3,1);}
+  [data-shok][data-on]{opacity:1;transform:translate(-50%,0) scale(1);}
+  [data-shellbox][data-fallback] canvas{display:none;}
+  @media (max-width:900px){
+    [data-shell]{height:auto !important;}
+    [data-shellpin]{position:relative !important;top:auto !important;height:auto !important;grid-template-columns:minmax(0,1fr) !important;grid-template-rows:auto !important;grid-template-areas:'head' 'box' 'steps' !important;row-gap:28px;padding:clamp(72px,12vh,120px) 20px clamp(56px,10vh,96px) !important;}
+    [data-shellbox]{position:sticky !important;top:66px;align-self:start;height:46svh;min-height:280px;z-index:2;box-shadow:0 18px 40px -28px rgba(0,0,0,.35);}
+    [data-shlegend]{top:auto !important;bottom:28px;right:auto !important;left:20px;justify-content:flex-start !important;font-size:11px !important;}
+    [data-shhint]{display:none;}
+    [data-shsteps]{align-self:start !important;}
+    [data-step]{min-height:34svh;align-content:start;cursor:default;}
+    [data-step]:last-child{min-height:46svh;}
+    [data-step] [data-sd]{grid-template-rows:1fr !important;}
+    [data-shok]{top:auto !important;bottom:64px;}
   }
   [data-mtag]{background:rgba(32,32,35,.92) !important;border:1px solid rgba(255,255,255,.12);}
   @media (max-width:760px){
@@ -2186,18 +2199,42 @@
     </div>
   </section>
 
-  <section data-label="Process" style="background:#F5F5F2;color:#0B0B0C;padding:clamp(80px,14vh,180px) clamp(20px,4vw,64px);">
-    <div style="max-width:1600px;margin:0 auto;">
-      <span style="font-size: 20px; color: #7A7A75">Process</span>
-      <h2 data-rvl="1" style="margin:20px 0 clamp(48px,8vh,96px);font-size:clamp(34px,4.4vw,72px);line-height:1.05;font-weight:400;letter-spacing:-0.045em;"><span style="display:block;overflow:hidden;"><span data-ln="1">Drawings in, shell up.</span></span></h2>
-      <div data-steps="1" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:40px 28px;">
+  <section data-label="Process" data-shell="1" style="background:#F5F5F2;color:#0B0B0C;position:relative;">
+    <div data-shellpin="1" style="position:sticky;top:0;height:100vh;max-width:1600px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,8fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:'head box' 'steps box';column-gap:clamp(32px,4vw,72px);padding:104px clamp(20px,4vw,64px) 40px;">
+      <div style="grid-area:head;">
+        <span style="font-size: 20px; color: #7A7A75">Process</span>
+        <h2 data-rvl="1" style="margin:16px 0 0;font-size:clamp(32px,3.6vw,60px);line-height:1.05;font-weight:400;letter-spacing:-0.045em;"><span style="display:block;overflow:hidden;"><span data-ln="1">Drawings in, shell up.</span></span></h2>
+        <p data-rv="1" style="margin:20px 0 0;max-width:38ch;font-size:16px;line-height:1.6;color:#5A5A55;">Follow one floor from your GFC set to a cast slab. Every panel you see is placed by our modulation drawings.</p>
+      </div>
+      <div data-shsteps="1" style="grid-area:steps;align-self:end;display:grid;">
         <sc-for list="{{ steps }}" as="p" hint-placeholder-count="5">
-          <div data-rv="1" style="display:grid;gap:14px;align-content:start;padding-top:20px;border-top:1px solid #0B0B0C;">
-            <span style="font-size:13px;color:#2F6BFF;">{{ p.n }}</span>
-            <span style="font-size:20px;font-weight:500;letter-spacing:-0.025em;">{{ p.t }}</span>
-            <span style="font-size:14.5px;line-height:1.6;color:#5A5A55;">{{ p.d }}</span>
+          <div data-step="1" style="display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;padding:16px 0;border-top:1px solid rgba(11,11,12,.12);">
+            <span data-stepn="1" style="font-size:13px;color:#2F6BFF;padding-top:4px;font-variant-numeric:tabular-nums;">{{ p.n }}</span>
+            <div style="display:grid;min-width:0;">
+              <span style="font-size:19px;font-weight:500;letter-spacing:-0.02em;">{{ p.t }}</span>
+              <div data-sd="1" style="display:grid;grid-template-rows:0fr;transition:grid-template-rows 600ms cubic-bezier(.16,1,.3,1);"><span style="overflow:hidden;font-size:14.5px;line-height:1.6;color:#5A5A55;"><span style="display:block;padding-top:8px;">{{ p.d }}</span></span></div>
+            </div>
           </div>
         </sc-for>
+      </div>
+      <div data-shellbox="1" style="grid-area:box;position:relative;min-height:0;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#FCFCFA 0%,#F0EFEA 100%);border:1px solid rgba(11,11,12,.08);">
+        <canvas data-shellcv="1" role="img" aria-label="3D animation of a building floor being formed in aluminium formwork, from drawings to a cast slab" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;"></canvas>
+        <div style="position:absolute;top:18px;left:20px;display:grid;gap:3px;pointer-events:none;">
+          <span data-shn="1" style="font-size:12px;color:#2F6BFF;font-variant-numeric:tabular-nums;">Stage 01 / 05</span>
+          <span data-sht="1" style="font-size:16px;font-weight:500;letter-spacing:-0.02em;">Drawings received</span>
+        </div>
+        <div data-shlegend="1" style="position:absolute;top:20px;right:20px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px;pointer-events:none;font-size:12px;color:#5A5A55;">
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#C9CFD8;border:1px solid #9AA3AF;"></span>Aluminium panel</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#7EA2FF;border:1px solid #2F6BFF;"></span>Filler / special</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#C8C6BF;border:1px solid #A6A49D;"></span>Concrete</span>
+        </div>
+        <div data-shok="1" style="position:absolute;left:50%;top:18%;display:inline-flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(47,107,255,.35);box-shadow:0 12px 30px -16px rgba(47,107,255,.5);font-size:13.5px;color:#0B0B0C;white-space:nowrap;pointer-events:none;">
+          <span style="width:22px;height:22px;border-radius:50%;background:#2F6BFF;color:#FFFFFF;display:grid;place-items:center;font-size:12px;">✓</span>Approved for fabrication
+        </div>
+        <div data-shhint="1" style="position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:12.5px;color:#8A8A85;pointer-events:none;transition:opacity 500ms;">Scroll to build the floor ↓</div>
+        <div style="position:absolute;left:20px;right:20px;bottom:16px;height:2px;border-radius:2px;background:rgba(11,11,12,.08);overflow:hidden;pointer-events:none;">
+          <div data-shbar="1" style="height:100%;background:#2F6BFF;transform-origin:left center;transform:scaleX(0);"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -2589,8 +2626,398 @@ class Component extends DCLogic {
     addEventListener('scroll', onScroll, { passive: true });
     size(); onScroll();
     setTimeout(function () { size(); onScroll(); }, 700);
+    this._shell3d();
+  }
+  _shell3d() {
+    const D = document, sec = D.querySelector('[data-shell]');
+    if (!sec || this._sh) return;
+    const box = sec.querySelector('[data-shellbox]'), cv = sec.querySelector('[data-shellcv]');
+    const q = function (s) { return sec.querySelector(s); };
+    const ui = { n: q('[data-shn]'), t: q('[data-sht]'), bar: q('[data-shbar]'), ok: q('[data-shok]'), hint: q('[data-shhint]') };
+    const steps = function () { return Array.from(sec.querySelectorAll('[data-step]')); };
+    const TITLES = ['Drawings received', 'Shell plan prepared', 'Client approval', 'Modulation & fabrication', 'On-site assistance'];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const narrow = function () { return innerWidth <= 900; };
+    const st = { p: 0, tp: 0, i: -1, vis: false, raf: 0, drag: 0, dragOn: false, lastX: 0, alive: true, ready: false, need: true };
+    this._sh = st;
+    const clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+    const sizeSec = function () { sec.style.height = narrow() ? '' : Math.round(innerHeight * 4.6) + 'px'; };
+    const progress = function () {
+      const r = sec.getBoundingClientRect();
+      if (!narrow()) {
+        const tot = r.height - innerHeight;
+        return tot > 0 ? Math.min(5, clamp(-r.top / tot, 0, 1) * 5.3) : 0;
+      }
+      const br = box.getBoundingClientRect(), line = br.bottom + (innerHeight - br.bottom) * 0.5;
+      let p = 0;
+      steps().forEach(function (el) { const s = el.getBoundingClientRect(); p += clamp((line - s.top) / Math.max(1, s.height), 0, 1); });
+      return p;
+    };
+    const setUI = function (p) {
+      const i = Math.min(4, Math.floor(p));
+      if (i !== st.i) {
+        st.i = i;
+        if (ui.n) ui.n.textContent = 'Stage 0' + (i + 1) + ' / 05';
+        if (ui.t) ui.t.textContent = TITLES[i];
+        steps().forEach(function (el, k) { el.toggleAttribute('data-on', k === i); });
+      }
+      if (ui.bar) ui.bar.style.transform = 'scaleX(' + (p / 5).toFixed(4) + ')';
+      if (ui.ok) ui.ok.toggleAttribute('data-on', p > 2.3 && p < 3.25);
+      if (ui.hint) ui.hint.style.opacity = p < 0.1 ? '1' : '0';
+    };
+    steps().forEach(function (el, k) {
+      el.addEventListener('click', function () {
+        if (narrow()) return;
+        const r = sec.getBoundingClientRect(), tot = r.height - innerHeight;
+        scrollTo({ top: scrollY + r.top + tot * ((k + 0.62) / 5.3), behavior: 'smooth' });
+      });
+    });
+    sizeSec(); setUI(progress());
+    const onResize = function () { sizeSec(); st.need = true; };
+    addEventListener('resize', onResize);
+    const fallback = function () {
+      box.setAttribute('data-fallback', '');
+      const h = D.querySelector('[data-hero]');
+      if (h && h.src) box.style.background = 'url("' + h.src + '") center 70%/contain no-repeat, linear-gradient(180deg,#FCFCFA,#F0EFEA)';
+    };
+    const tick = function () {
+      if (!st.alive) return;
+      st.tp = progress();
+      if (!st.ready) { setUI(st.tp); st.raf = st.vis ? requestAnimationFrame(tick) : 0; return; }
+      const prev = st.p;
+      st.p = reduce ? st.tp : st.p + (st.tp - st.p) * 0.14;
+      if (Math.abs(st.tp - st.p) < 0.0005) st.p = st.tp;
+      if (!st.dragOn) st.drag *= 0.92;
+      const moving = st.p !== prev || Math.abs(st.drag) > 0.0005 || st.dragOn || st.need;
+      if (moving || (!reduce && !narrow())) { st.draw(st.p, performance.now() / 1000); st.need = false; }
+      setUI(st.p);
+      st.raf = st.vis ? requestAnimationFrame(tick) : 0;
+    };
+    const vio = new IntersectionObserver(function (es) {
+      st.vis = es[0].isIntersecting;
+      if (st.vis && !st.raf) st.raf = requestAnimationFrame(tick);
+    }, { rootMargin: '200px 0px' });
+    vio.observe(sec);
+    const lio = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      lio.disconnect();
+      const go = function () { try { build(window.THREE); } catch (e) { console.warn('[shell3d]', e); fallback(); } };
+      if (window.THREE) return go();
+      const s = D.createElement('script');
+      s.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; s.async = true;
+      s.onload = go; s.onerror = fallback;
+      D.head.appendChild(s);
+    }, { rootMargin: '900px 0px' });
+    lio.observe(sec);
+    this._shDispose = function () {
+      st.alive = false; cancelAnimationFrame(st.raf); vio.disconnect(); lio.disconnect();
+      removeEventListener('resize', onResize);
+      if (st.dispose) st.dispose();
+    };
+
+    function build(THREE) {
+      if (!st.alive) return;
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+      catch (e) { fallback(); return; }
+      const mob = narrow();
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mob ? 1.5 : 1.75));
+      renderer.setClearColor(0x000000, 0);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      const scene = new THREE.Scene();
+      const cam = new THREE.PerspectiveCamera(30, 1, 0.5, 200);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d6cc, 2.1));
+      const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+      sun.position.set(-9, 16, 11); sun.castShadow = true;
+      sun.shadow.mapSize.set(mob ? 1024 : 2048, mob ? 1024 : 2048);
+      Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 60 });
+      sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+      scene.add(sun);
+      const fill = new THREE.DirectionalLight(0xdfe7ff, 0.6); fill.position.set(10, 6, -8); scene.add(fill);
+
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.13 }));
+      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+      const grid = new THREE.GridHelper(44, 44, 0xdddbd3, 0xe4e2db);
+      grid.material.transparent = true; grid.material.opacity = 0.7; grid.position.y = -0.002; scene.add(grid);
+
+      // ---------- floor plan (metres) ----------
+      const H = 2.7, T = 0.2, SL = 0.15, FH = H + SL, PT = 0.065;
+      const W = [ // x1,z1,x2,z2, end adjust (+1 extend, -1 trim by T/2), openings [centre, width, sill, head]
+        [-7, 4.5, 7, 4.5, [1, 1], [[2.5, 1.5, 0.9, 2.1], [7.4, 2.0, 0.9, 2.1], [11.6, 1.5, 0.9, 2.1]]],
+        [-7, -4.5, 7, -4.5, [1, 1], [[2.5, 1.5, 0.9, 2.1], [7.8, 1.2, 0.9, 2.1], [12.2, 1.0, 0, 2.1]]],
+        [-7, -4.5, -7, 4.5, [-1, -1], [[4.5, 1.6, 0.9, 2.1]]],
+        [7, -4.5, 7, 4.5, [-1, -1], [[2.6, 1.2, 0.9, 2.1], [6.9, 1.5, 0.9, 2.1]]],
+        [-2, -4.5, -2, 4.5, [-1, -1], [[3.6, 0.9, 0, 2.1], [7.7, 0.8, 0, 2.1]]],
+        [2.5, -4.5, 2.5, 0.5, [-1, 1], [[2.6, 0.9, 0, 2.1]]],
+        [2.5, 0.5, 7, 0.5, [-1, -1], [[2.2, 0.9, 0, 2.1]]],
+        [-7, -0.5, -2, -0.5, [-1, -1], [[3.0, 0.9, 0, 2.1]]],
+        [-2, 1.8, 0.4, 1.8, [-1, 1], []],
+        [0.4, 1.8, 0.4, 4.5, [-1, -1], []]
+      ];
+      const pieces = [], doors = [], wins = [];
+      W.forEach(function (w) {
+        const ax = w[1] === w[3], L = ax ? w[2] - w[0] : w[3] - w[1];
+        const ux = ax ? 1 : 0, uz = ax ? 0 : 1;
+        const t0 = -w[4][0] * T / 2, t1 = L + w[4][1] * T / 2;
+        const ops = w[5].slice().sort(function (a, b) { return a[0] - b[0]; });
+        const at = function (t) { return [w[0] + ux * t, w[1] + uz * t]; };
+        const add = function (a, b, y0, y1, kind) {
+          if (b - a < 0.01) return;
+          const c = at((a + b) / 2);
+          pieces.push({ x: c[0], z: c[1], len: b - a, y0: y0, y1: y1, ax: ax, kind: kind, a: at(a), b: at(b) });
+        };
+        let cur = t0;
+        ops.forEach(function (o) {
+          const a = o[0] - o[1] / 2, b = o[0] + o[1] / 2;
+          add(cur, a, 0, H, 'wall');
+          if (o[2] > 0) { add(a, b, 0, o[2], 'sill'); wins.push({ a: at(a), b: at(b), ax: ax }); }
+          else doors.push({ h: at(a), w: o[1], ax: ax, side: (w[0] + w[1]) % 2 ? 1 : -1 });
+          add(a, b, o[3], H, 'lintel');
+          cur = b;
+        });
+        add(cur, t1, 0, H, 'wall');
+      });
+      const ctr = function (pc) { return Math.atan2(pc.z, pc.x); };
+
+      // ---------- shared helpers ----------
+      const ease = function (t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+      const eOut = function (t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); };
+      const seg = function (p, k) { return clamp(p - k, 0, 1); };
+      const dum = new THREE.Object3D();
+      const unit = new THREE.BoxGeometry(1, 1, 1);
+
+      // ---------- stage 1: blue plan drawing ----------
+      const pl = [];
+      const L2 = function (x1, z1, x2, z2, o) { pl.push([x1, z1, x2, z2, o === undefined ? (x1 + x2) * 0.5 - (z1 + z2) * 0.35 : o]); };
+      const rectXZ = function (pc) {
+        const hx = pc.ax ? pc.len / 2 : T / 2, hz = pc.ax ? T / 2 : pc.len / 2;
+        L2(pc.x - hx, pc.z - hz, pc.x + hx, pc.z - hz); L2(pc.x + hx, pc.z - hz, pc.x + hx, pc.z + hz);
+        L2(pc.x + hx, pc.z + hz, pc.x - hx, pc.z + hz); L2(pc.x - hx, pc.z + hz, pc.x - hx, pc.z - hz);
+      };
+      pieces.forEach(function (pc) { if (pc.kind !== 'lintel') rectXZ(pc); });
+      wins.forEach(function (w) { L2(w.a[0], w.a[1], w.b[0], w.b[1]); });
+      doors.forEach(function (d) {
+        const hx = d.h[0], hz = d.h[1], ux = d.ax ? 1 : 0, uz = d.ax ? 0 : 1, nx = uz * d.side, nz = -ux * d.side;
+        L2(hx, hz, hx + nx * d.w, hz + nz * d.w);
+        let px = hx + ux * d.w, pz = hz + uz * d.w;
+        for (let k = 1; k <= 10; k++) {
+          const a = (k / 10) * Math.PI / 2, x = hx + (ux * Math.cos(a) + nx * Math.sin(a)) * d.w, z = hz + (uz * Math.cos(a) + nz * Math.sin(a)) * d.w;
+          L2(px, pz, x, z); px = x; pz = z;
+        }
+      });
+      const gx = [-7, -2, 2.5, 7], gz = [-4.5, 0.5, 4.5], bub = function (x, z) {
+        for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, b = (k + 1) / 16 * Math.PI * 2; L2(x + Math.cos(a) * 0.32, z + Math.sin(a) * 0.32, x + Math.cos(b) * 0.32, z + Math.sin(b) * 0.32, 31); }
+      };
+      gx.forEach(function (x) { for (let z = -5.9; z < 5.9; z += 0.5) L2(x, z, x, Math.min(5.9, z + 0.28), 30); bub(x, -6.25); });
+      gz.forEach(function (z) { for (let x = -8.4; x < 8.4; x += 0.5) L2(x, z, Math.min(8.4, x + 0.28), z, 30); bub(-8.75, z); });
+      const dimX = [-7.1, -2, 2.5, 7.1], dimZ = [-4.6, 0.5, 4.6];
+      L2(-7.1, 6.0, 7.1, 6.0, 40); dimX.forEach(function (x) { L2(x - 0.12, 6.12, x + 0.12, 5.88, 40); L2(x, 5.75, x, 6.2, 40); });
+      L2(8.0, -4.6, 8.0, 4.6, 40); dimZ.forEach(function (z) { L2(7.88, z + 0.12, 8.12, z - 0.12, 40); L2(7.75, z, 8.2, z, 40); });
+      pl.sort(function (a, b) { return a[4] - b[4]; });
+      const plPos = new Float32Array(pl.length * 6);
+      pl.forEach(function (s, i) { plPos.set([s[0], 0.012, s[1], s[2], 0.012, s[3]], i * 6); });
+      const plGeo = new THREE.BufferGeometry(); plGeo.setAttribute('position', new THREE.BufferAttribute(plPos, 3));
+      const plMat = new THREE.LineBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 1 });
+      const plan = new THREE.LineSegments(plGeo, plMat); scene.add(plan);
+
+      // ---------- stage 2: shell (ghost walls + edges) ----------
+      const order = pieces.map(function (pc, i) { return [ctr(pc), i]; }).sort(function (a, b) { return a[0] - b[0]; });
+      pieces.forEach(function (pc) { pc.d = 0; });
+      order.forEach(function (o, r) { pieces[o[1]].d = r / pieces.length; });
+      const ghostMat = new THREE.MeshStandardMaterial({ color: 0xe3eaff, transparent: true, opacity: 0.55, depthWrite: false, roughness: 0.9 });
+      const ghost = new THREE.InstancedMesh(unit, ghostMat, pieces.length); scene.add(ghost);
+      const edPos = new Float32Array(pieces.length * 24 * 3);
+      const edGeo = new THREE.BufferGeometry(); edGeo.setAttribute('position', new THREE.BufferAttribute(edPos, 3));
+      const edMat = new THREE.LineBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0.85 });
+      const edges = new THREE.LineSegments(edGeo, edMat); edges.frustumCulled = false; scene.add(edges);
+      const boxEdges = function (arr, o, x0, y0, z0, x1, y1, z1) {
+        const v = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]];
+        const e = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7];
+        for (let k = 0; k < 24; k++) { const p = v[e[k]]; arr[o + k * 3] = p[0]; arr[o + k * 3 + 1] = p[1]; arr[o + k * 3 + 2] = p[2]; }
+      };
+      const ext = function (pc) { return pc.ax ? [pc.len / 2, T / 2] : [T / 2, pc.len / 2]; };
+      // slab outline + ghost slab
+      const slabGhost = new THREE.Mesh(new THREE.BoxGeometry(14.2, SL, 9.2), new THREE.MeshStandardMaterial({ color: 0xe3eaff, transparent: true, opacity: 0, depthWrite: false }));
+      slabGhost.position.y = H + SL / 2; scene.add(slabGhost);
+      const slabEdge = new THREE.LineSegments(new THREE.EdgesGeometry(slabGhost.geometry), new THREE.LineBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0 }));
+      slabEdge.position.copy(slabGhost.position); scene.add(slabEdge);
+
+      // ---------- stage 4: aluminium panels ----------
+      const tex = (function () {
+        const c = D.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 256);
+        g.strokeStyle = '#a3abb6'; g.lineWidth = 6; g.strokeRect(3.5, 3.5, 121, 249);
+        g.strokeStyle = '#dde1e7'; g.lineWidth = 3;
+        [64, 128, 192].forEach(function (y) { g.beginPath(); g.moveTo(8, y); g.lineTo(120, y); g.stroke(); });
+        g.fillStyle = '#98a1ad'; for (let y = 22; y < 250; y += 34) { g.fillRect(11, y, 4, 4); g.fillRect(113, y, 4, 4); }
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+      })();
+      const panMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: 0.12 });
+      const wp = [];
+      pieces.forEach(function (pc) {
+        const ux = pc.ax ? 1 : 0, uz = pc.ax ? 0 : 1;
+        const start = [pc.x - ux * pc.len / 2, pc.z - uz * pc.len / 2];
+        const n = Math.max(1, Math.ceil(pc.len / 0.6 - 0.05));
+        const full = Math.floor(pc.len / 0.6 + 1e-6), rem = pc.len - full * 0.6;
+        [1, -1].forEach(function (sd) {
+          let t = 0;
+          for (let k = 0; k < n; k++) {
+            const w = k < full ? 0.6 : rem; if (w < 0.04) continue;
+            const special = k >= full;
+            const cx = start[0] + ux * (t + w / 2) + (pc.ax ? 0 : sd * (T / 2 + PT / 2 + 0.004));
+            const cz = start[1] + uz * (t + w / 2) + (pc.ax ? sd * (T / 2 + PT / 2 + 0.004) : 0);
+            wp.push({ x: cx, y: (pc.y0 + pc.y1) / 2, z: cz, sx: w - 0.012, sy: pc.y1 - pc.y0 - 0.01, ry: pc.ax ? 0 : Math.PI / 2, nx: pc.ax ? 0 : sd, nz: pc.ax ? sd : 0, sp: special, a: Math.atan2(cz, cx) });
+            t += w;
+          }
+        });
+      });
+      const foot = pieces.map(function (pc) { const e = ext(pc); return [pc.x - e[0] - 0.03, pc.z - e[1] - 0.03, pc.x + e[0] + 0.03, pc.z + e[1] + 0.03]; });
+      const dp = [], props = [];
+      for (let ix = 0; ix < 12; ix++) for (let iz = 0; iz < 15; iz++) {
+        const x0 = -6.9 + ix * 1.15, z0 = -4.4 + iz * 0.6, x1 = Math.min(6.9, x0 + 1.15), z1 = Math.min(4.4, z0 + 0.6);
+        if (x1 - x0 < 0.2 || z1 - z0 < 0.2) continue;
+        const hit = foot.some(function (f) { return x0 < f[2] && x1 > f[0] && z0 < f[3] && z1 > f[1]; });
+        if (hit) continue;
+        const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+        dp.push({ x: cx, y: H - PT / 2, z: cz, sx: x1 - x0 - 0.012, sz: z1 - z0 - 0.012, sp: x1 - x0 < 1.1, a: Math.atan2(cz, cx) });
+        if (ix % 2 === 0 && iz % 3 === 1) props.push({ x: cx, z: cz });
+      }
+      [wp, dp].forEach(function (L) {
+        L.sort(function (a, b) { return a.a - b.a; });
+        L.forEach(function (o, i) { o.d = i / L.length; });
+      });
+      const wallPan = new THREE.InstancedMesh(unit, panMat, wp.length); wallPan.castShadow = true; wallPan.receiveShadow = true;
+      const deckPan = new THREE.InstancedMesh(unit, panMat, dp.length); deckPan.castShadow = true; deckPan.receiveShadow = true;
+      const cA = new THREE.Color(0xe6e9ee), cB = new THREE.Color(0x8fb0ff), cD = new THREE.Color(0xdde3ec);
+      wp.forEach(function (o, i) { wallPan.setColorAt(i, o.sp ? cB : cA); });
+      dp.forEach(function (o, i) { deckPan.setColorAt(i, o.sp ? cB : cD); });
+      scene.add(wallPan, deckPan);
+      const propMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 8), new THREE.MeshStandardMaterial({ color: 0x8e96a3, roughness: 0.5, metalness: 0.3 }), props.length);
+      propMesh.castShadow = true; scene.add(propMesh);
+
+      // ---------- stage 5: concrete ----------
+      const conMat = new THREE.MeshStandardMaterial({ color: 0xcac8c1, roughness: 0.95 });
+      const con = new THREE.InstancedMesh(unit, conMat, pieces.length); con.castShadow = true; con.receiveShadow = true; scene.add(con);
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(14.2, SL, 9.2), conMat); slab.castShadow = true; slab.receiveShadow = true; scene.add(slab);
+      const up2Pos = new Float32Array(pieces.length * 72);
+      pieces.forEach(function (pc, i) { const e = ext(pc); boxEdges(up2Pos, i * 72, pc.x - e[0], pc.y0 + FH, pc.z - e[1], pc.x + e[0], pc.y1 + FH, pc.z + e[1]); });
+      const up2Geo = new THREE.BufferGeometry(); up2Geo.setAttribute('position', new THREE.BufferAttribute(up2Pos, 3));
+      const up2 = new THREE.LineSegments(up2Geo, new THREE.LineBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0 })); scene.add(up2);
+
+      // ---------- camera path ----------
+      const KF = [ // azimuth deg, elevation deg, distance factor, target y
+        [-28, 80, 1.0, 0.0], [-18, 50, 1.0, 0.9], [32, 36, 0.98, 1.1], [118, 30, 1.0, 1.3], [158, 46, 1.02, 1.5], [214, 27, 1.14, 2.6]
+      ];
+      const camAt = function (p, time) {
+        const k = Math.min(4, Math.floor(p)), f = ease(p - k), A = KF[k], B = KF[k + 1];
+        const mix = function (j) { return A[j] + (B[j] - A[j]) * f; };
+        const aspect = cam.aspect, fit = 9.6 / (Math.tan(cam.fov * Math.PI / 360) * Math.min(Math.max(aspect, 0.6), 1.55));
+        const az = (mix(0) + (reduce || mob ? 0 : Math.sin(time * 0.3) * 2.2)) * Math.PI / 180 + st.drag;
+        const el = mix(1) * Math.PI / 180, r = fit * mix(2), ty = mix(3);
+        cam.position.set(Math.sin(az) * Math.cos(el) * r, ty + Math.sin(el) * r, Math.cos(az) * Math.cos(el) * r);
+        cam.lookAt(0, ty, 0);
+      };
+
+      // ---------- draw ----------
+      const resize = function () {
+        const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+        renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); st.need = true;
+      };
+      const ro = new ResizeObserver(resize); ro.observe(box); resize();
+      const hide = function (m, i) { dum.position.set(0, -50, 0); dum.rotation.set(0, 0, 0); dum.scale.set(1e-5, 1e-5, 1e-5); dum.updateMatrix(); m.setMatrixAt(i, dum.matrix); };
+
+      st.draw = function (p, time) {
+        const sA = seg(p, 0), sB = seg(p, 1), sD = seg(p, 3), sE = seg(p, 4);
+        camAt(p, time);
+        // plan
+        const nSeg = pl.length, shown = Math.round(nSeg * eOut(Math.max(sA * 1.08, p > 0.02 ? 0.06 : 0)));
+        plGeo.setDrawRange(0, Math.min(nSeg, shown) * 2);
+        plMat.opacity = 1 - 0.65 * clamp((p - 1.15) / 0.8, 0, 1);
+        plan.visible = shown > 0;
+        // ghost shell
+        const showGhost = p > 1 && p < 4.6;
+        ghost.visible = edges.visible = showGhost;
+        if (showGhost) {
+          const fade = 1 - clamp((p - 4.05) / 0.5, 0, 1);
+          ghostMat.opacity = 0.5 * fade * (1 - 0.45 * clamp((p - 3) / 0.6, 0, 1)); edMat.opacity = 0.85 * fade;
+          pieces.forEach(function (pc, i) {
+            const g = eOut((sB * 1.6 - pc.d * 0.6) / 1);
+            const e = ext(pc), hgt = (pc.y1 - pc.y0) * g, yb = pc.y0 * (pc.kind === 'lintel' ? 1 : 1);
+            if (g <= 0.001) { hide(ghost, i); boxEdges(edPos, i * 72, 0, -50, 0, 0, -50, 0); return; }
+            dum.position.set(pc.x, yb + hgt / 2, pc.z); dum.rotation.set(0, 0, 0); dum.scale.set(e[0] * 2, hgt, e[1] * 2); dum.updateMatrix(); ghost.setMatrixAt(i, dum.matrix);
+            boxEdges(edPos, i * 72, pc.x - e[0], yb, pc.z - e[1], pc.x + e[0], yb + hgt, pc.z + e[1]);
+          });
+          ghost.instanceMatrix.needsUpdate = true; edGeo.attributes.position.needsUpdate = true;
+        }
+        const se = clamp((sB - 0.7) / 0.3, 0, 1) * (1 - clamp((p - 4.3) / 0.3, 0, 1));
+        slabEdge.material.opacity = 0.8 * se; slabEdge.visible = se > 0.01;
+        slabGhost.material.opacity = 0.28 * clamp((p - 2) / 0.6, 0, 1) * (1 - clamp((p - 3) / 0.4, 0, 1)); slabGhost.visible = slabGhost.material.opacity > 0.01;
+        // panels
+        const showPan = p > 3;
+        wallPan.visible = deckPan.visible = propMesh.visible = showPan;
+        if (showPan) {
+          const lift = clamp((sE - 0.55) / 0.42, 0, 1);
+          wp.forEach(function (o, i) {
+            const t = eOut((sD - o.d * 0.5) / 0.38);
+            if (t <= 0) return hide(wallPan, i);
+            const fly = 1 - t, u = clamp((lift - o.d * 0.3) / 0.7, 0, 1), eu = ease(u);
+            const out = fly * 2.6 + Math.sin(Math.PI * eu) * 0.7, upY = fly * 3.4 + FH * ease((eu - 0.2) / 0.65);
+            dum.position.set(o.x + o.nx * out, o.y + upY, o.z + o.nz * out);
+            dum.rotation.set(0, o.ry, 0); dum.rotateX(fly * 0.35 * (o.nx + o.nz));
+            dum.scale.set(o.sx, o.sy, PT); dum.updateMatrix(); wallPan.setMatrixAt(i, dum.matrix);
+          });
+          dp.forEach(function (o, i) {
+            const t = eOut((sD - 0.32 - o.d * 0.4) / 0.3);
+            if (t <= 0) return hide(deckPan, i);
+            const fly = 1 - t;
+            dum.position.set(o.x, o.y + fly * 4.5, o.z); dum.rotation.set(fly * 0.6, fly * 0.8, 0);
+            dum.scale.set(o.sx, PT, o.sz); dum.updateMatrix(); deckPan.setMatrixAt(i, dum.matrix);
+          });
+          props.forEach(function (o, i) {
+            const t = eOut((sD - 0.3) / 0.25), hgt = (H - PT) * t;
+            if (t <= 0) return hide(propMesh, i);
+            dum.position.set(o.x, hgt / 2, o.z); dum.rotation.set(0, 0, 0); dum.scale.set(1, Math.max(hgt, 1e-4), 1); dum.updateMatrix(); propMesh.setMatrixAt(i, dum.matrix);
+          });
+          wallPan.instanceMatrix.needsUpdate = deckPan.instanceMatrix.needsUpdate = propMesh.instanceMatrix.needsUpdate = true;
+        }
+        // concrete
+        const showCon = p > 4;
+        con.visible = slab.visible = showCon;
+        if (showCon) {
+          pieces.forEach(function (pc, i) {
+            const g = ease((sE * 2.6 - pc.d * 0.6) / 0.6), e = ext(pc), hgt = (pc.y1 - pc.y0) * g;
+            if (g <= 0.001) return hide(con, i);
+            dum.position.set(pc.x, pc.y0 + hgt / 2, pc.z); dum.rotation.set(0, 0, 0); dum.scale.set(e[0] * 2 - 0.004, hgt, e[1] * 2 - 0.004); dum.updateMatrix(); con.setMatrixAt(i, dum.matrix);
+          });
+          con.instanceMatrix.needsUpdate = true;
+          const sg = ease((sE - 0.3) / 0.25);
+          slab.visible = sg > 0.001; slab.scale.set(1, Math.max(sg, 1e-4), 1); slab.position.y = H + SL * sg / 2;
+        }
+        up2.material.opacity = 0.7 * clamp((sE - 0.6) / 0.3, 0, 1); up2.visible = up2.material.opacity > 0.01;
+        renderer.render(scene, cam);
+      };
+
+      // drag to turn (desktop pointer only)
+      const pd = function (e) { if (e.pointerType !== 'mouse') return; st.dragOn = true; st.lastX = e.clientX; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; };
+      const pm = function (e) { if (!st.dragOn) return; st.drag += (e.clientX - st.lastX) * 0.006; st.drag = clamp(st.drag, -1.6, 1.6); st.lastX = e.clientX; };
+      const pu = function () { st.dragOn = false; cv.style.cursor = 'grab'; };
+      if (!mob) { cv.style.cursor = 'grab'; cv.addEventListener('pointerdown', pd); cv.addEventListener('pointermove', pm); cv.addEventListener('pointerup', pu); cv.addEventListener('pointercancel', pu); }
+
+      st.dispose = function () {
+        ro.disconnect();
+        cv.removeEventListener('pointerdown', pd); cv.removeEventListener('pointermove', pm); cv.removeEventListener('pointerup', pu); cv.removeEventListener('pointercancel', pu);
+        scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+        tex.dispose(); renderer.dispose();
+      };
+      [ghost, wallPan, deckPan, propMesh, con].forEach(function (o) { o.frustumCulled = false; });
+      st.ready = true; st.p = st.tp = progress(); st.need = true;
+      st.draw(st.p, 0); setUI(st.p);
+      if (st.vis && !st.raf) st.raf = requestAnimationFrame(tick);
+    }
   }
   componentWillUnmount() {
+    if (this._shDispose) this._shDispose();
     clearInterval(this._t);
     if (this._io) this._io.disconnect();
     if (this._co) this._co.disconnect();
