@@ -2233,11 +2233,6 @@
       <div data-shellbox="1" style="grid-area:box;position:relative;min-height:0;overflow:hidden;">
         <div data-shcall="1" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;"></div>
         <canvas data-shellcv="1" role="img" aria-label="3D animation of a building floor being formed in aluminium formwork, from drawings to a cast slab" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;"></canvas>
-        <div style="position:absolute;top:18px;left:20px;display:grid;gap:3px;pointer-events:none;">
-          <span data-shn="1" style="font-size:12px;color:#2F6BFF;font-variant-numeric:tabular-nums;">Stage 01 / 05</span>
-          <span data-sht="1" style="font-size:16px;font-weight:500;letter-spacing:-0.02em;">Drawings received</span>
-        </div>
-        <div data-shstats="1" style="position:absolute;top:66px;left:20px;z-index:2;display:flex;flex-wrap:wrap;gap:4px 14px;max-width:340px;font-size:12px;color:#7A7A75;opacity:0;transition:opacity 400ms;font-variant-numeric:tabular-nums;pointer-events:none;"></div>
         <div data-shlegend="1" style="position:absolute;top:20px;right:20px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px;pointer-events:none;font-size:12px;color:#5A5A55;">
           <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#C9CFD8;border:1px solid #9AA3AF;"></span>Aluminium panel</span>
           <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#7EA2FF;border:1px solid #2F6BFF;"></span>Filler / special</span>
@@ -2896,15 +2891,23 @@ class Component extends DCLogic {
       });
       const foot = pieces.map(function (pc) { const e = ext(pc); return [pc.x - e[0] - 0.03, pc.z - e[1] - 0.03, pc.x + e[0] + 0.03, pc.z + e[1] + 0.03]; });
       const dp = [], props = [];
-      for (let ix = 0; ix < 12; ix++) for (let iz = 0; iz < 15; iz++) {
-        const x0 = -6.9 + ix * 1.15, z0 = -4.4 + iz * 0.6, x1 = Math.min(6.9, x0 + 1.15), z1 = Math.min(4.4, z0 + 0.6);
-        if (x1 - x0 < 0.2 || z1 - z0 < 0.2) continue;
-        const hit = foot.some(function (f) { return x0 < f[2] && x1 > f[0] && z0 < f[3] && z1 > f[1]; });
-        if (hit) continue;
-        const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-        dp.push({ x: cx, y: H - PT / 2, z: cz, sx: x1 - x0 - 0.012, sz: z1 - z0 - 0.012, sp: x1 - x0 < 1.1, a: Math.atan2(cz, cx) });
-        if (ix % 2 === 0 && iz % 3 === 1) props.push({ x: cx, z: cz });
-      }
+      const RO = T / 2 + PT + 0.006;
+      // rooms between walls: x0, x1, z0, z1, wall on west / east / north / south side (1) or open to the next rect (0)
+      [[-7, -2, -4.5, -0.5, 1, 1, 1, 1], [-7, -2, -0.5, 4.5, 1, 1, 1, 1], [-2, 2.5, -4.5, 0.5, 1, 1, 1, 0],
+       [-2, 0.4, 0.5, 1.8, 1, 0, 0, 1], [0.4, 2.5, 0.5, 1.8, 0, 0, 0, 0], [0.4, 2.5, 1.8, 4.5, 1, 0, 0, 1],
+       [2.5, 7, 0.5, 4.5, 0, 1, 1, 1], [-2, 0.4, 1.8, 4.5, 1, 1, 1, 1], [2.5, 7, -4.5, 0.5, 1, 1, 1, 1]
+      ].forEach(function (r) {
+        const X0 = r[0] + r[4] * RO, X1 = r[1] - r[5] * RO, Z0 = r[2] + r[6] * RO, Z1 = r[3] - r[7] * RO;
+        const cut = function (a, b, step) { const o = []; let t = a; while (b - t > 0.001) { const w = Math.min(step, b - t); o.push([t, w, w < step - 0.001]); t += w; } return o; };
+        const xs = cut(X0, X1, 1.2), zs = cut(Z0, Z1, 0.6);
+        xs.forEach(function (xc, ix) {
+          zs.forEach(function (zc, iz) {
+            const cx = xc[0] + xc[1] / 2, cz = zc[0] + zc[1] / 2;
+            dp.push({ x: cx, y: H - PT / 2, z: cz, sx: Math.max(0.02, xc[1] - 0.01), sz: Math.max(0.02, zc[1] - 0.01), sp: xc[2] || zc[2], a: Math.atan2(cz, cx) });
+            if (ix % 2 === 0 && iz % 2 === 1 && !xc[2] && !zc[2]) props.push({ x: cx, z: cz });
+          });
+        });
+      });
       [wp, dp].forEach(function (L) {
         L.sort(function (a, b) { return a.a - b.a; });
         L.forEach(function (o, i) { o.d = i / L.length; });
@@ -2913,7 +2916,7 @@ class Component extends DCLogic {
       const deckPan = new THREE.InstancedMesh(unit, panMat, dp.length); deckPan.castShadow = true; deckPan.receiveShadow = true;
       const cA = new THREE.Color(0xe6e9ee), cB = new THREE.Color(0x8fb0ff), cD = new THREE.Color(0xdde3ec);
       wp.forEach(function (o, i) { wallPan.setColorAt(i, o.sp ? cB : cA); });
-      dp.forEach(function (o, i) { deckPan.setColorAt(i, o.sp ? cB : cD); });
+      const cB2 = new THREE.Color(0xbccfff); dp.forEach(function (o, i) { deckPan.setColorAt(i, o.sp ? cB2 : cD); });
       scene.add(wallPan, deckPan);
       const propMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 8), new THREE.MeshStandardMaterial({ color: 0x8e96a3, roughness: 0.5, metalness: 0.3 }), props.length);
       propMesh.castShadow = true; scene.add(propMesh);
