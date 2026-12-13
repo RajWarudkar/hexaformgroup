@@ -2049,6 +2049,7 @@
     [data-svitem]:first-child{border-top:1px solid rgba(255,255,255,.1);}
     [data-svitem][data-on]{opacity:1;}
   }
+  @media (min-width:760px){ [data-svcap]{display:none !important;} }
   [data-step]{opacity:.4;transition:opacity 500ms;cursor:pointer;}
   [data-step][data-on]{opacity:1;}
   [data-step][data-on] [data-sd]{grid-template-rows:1fr !important;}
@@ -2208,9 +2209,9 @@
       <div data-svleft="1">
         <span style="font-size: 20px; color: #8A8A85">Services</span>
         <h2 data-rvl="1" style="margin:20px 0 0;font-size:clamp(32px,3.4vw,56px);line-height:1.05;font-weight:400;letter-spacing:-0.045em;"><span style="display:block;overflow:hidden;"><span data-ln="1">One desk,</span></span><span style="display:block;overflow:hidden;"><span data-ln="1" style="transition-delay:110ms;">the whole system.</span></span></h2>
-        <div data-svanim="1" style="position:relative;margin-top:clamp(28px,5vh,56px);width:100%;max-width:480px;height:min(50vh,430px);">
+        <div data-svanim="1" style="position:relative;margin-top:clamp(28px,5vh,56px);width:100%;max-width:480px;height:min(44vh,380px);">
           <canvas data-svcv="1" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block;"></canvas>
-          <div style="position:absolute;left:0;right:0;bottom:0;display:grid;gap:10px;pointer-events:none;"><div style="display:flex;gap:10px;align-items:baseline;font-size:13px;color:#8A8A85;"><span data-svn="1" style="color:#2F6BFF;font-variant-numeric:tabular-nums;">01</span><span data-svt="1">New, refurbishment and redesign formwork</span></div><div data-svsteps="1" style="display:flex;flex-wrap:wrap;gap:6px;min-height:26px;"></div></div>
+          <div data-svcap="1" style="position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:baseline;font-size:13px;color:#8A8A85;pointer-events:none;"><span data-svn="1" style="color:#2F6BFF;font-variant-numeric:tabular-nums;">01</span><span data-svt="1">New, refurbishment and redesign formwork</span></div>
         </div>
       </div>
       <div style="grid-column:span 2;min-width:0;">
@@ -2674,12 +2675,12 @@ class Component extends DCLogic {
     const sg = function (t, a, b) { return clamp((t - a) / (b - a), 0, 1); };
     const L = function (a, b, t) { return a + (b - a) * t; };
     const BLUE = '#2F6BFF', SOFT = 'rgba(143,176,255,.8)', DIM = 'rgba(143,176,255,.28)', WH = 'rgba(245,245,242,.9)', GR = '#8A8A85';
-    const CAP = 62;
+    const CAP = 8;
     const size = function () {
       const r = wrap.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
       if (!r.width || !r.height) return;
-      const ce = stEl ? stEl.parentElement : null; S.capH = ce ? ce.offsetHeight : 0;
-      S.w = r.width; S.h = r.height - Math.max(CAP, S.capH + 12); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      const ce = D.querySelector('[data-svcap]'); S.capH = ce ? ce.offsetHeight : 0;
+      S.w = r.width; S.h = r.height - Math.max(CAP, S.capH ? S.capH + 14 : 0); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     let F;
@@ -2721,16 +2722,11 @@ class Component extends DCLogic {
             if (checked && isBad) cross(x1 + 0.3, y0 + 0.12, 0.12, 1);
           }
           if (scan > 0 && scan < 1) ln(-5.5, sy, -2.0, sy, '#8FB0FF', 1.5, 0.9);
-          tx(-3.9, -3.0, 'Your yard', GR, 'center', 11, sg(t, 0.3, 0.8));
-          const a2 = sg(t, 4.2, 4.6) * (1 - sg(t, 4.7, 5.0));
-          tx(-3.8, 1.1, '6 usable  ·  2 scrap', WH, 'center', 12, a2, '500');
           for (let s = 0; s < 9; s++) {
             const sx = -0.45 + s * 0.62, isNew = neu.indexOf(s) >= 0;
             rs(sx, -2.4, sx + 0.56, 2.1, DIM, 1, sg(t, 4.4, 4.7));
-            if (isNew) { const a = sg(t, 6.6 + neu.indexOf(s) * 0.2, 7.0 + neu.indexOf(s) * 0.2); rs(sx, -2.4, sx + 0.56, 2.1, WH, 1.4, a); tx(sx + 0.28, 2.4, 'new', WH, 'center', 10, a); }
+            if (isNew) { const a = sg(t, 6.6 + neu.indexOf(s) * 0.2, 7.0 + neu.indexOf(s) * 0.2); rs(sx, -2.4, sx + 0.56, 2.1, WH, 1.4, a); }
           }
-          const a3 = sg(t, 7.2, 7.6);
-          tx(1.0, -3.0, '6 reused', '#8FB0FF', 'center', 12, a3, '500'); tx(3.4, -3.0, '3 new', WH, 'center', 12, a3, '500');
         }
       },
       { // 2 shell plan
@@ -2746,21 +2742,15 @@ class Component extends DCLogic {
           const opn = function (pl, a) { OP.forEach(function (o) { const p0 = pl(o[1], o[2]), p1 = pl(o[3], o[4]); if (o[0] === 'w') { const dx = p0[1] === p1[1] ? 0 : 0.07, dy = p0[1] === p1[1] ? 0.07 : 0; ln(p0[0] - dx, p0[1] - dy, p1[0] - dx, p1[1] - dy, WH, 1, a); ln(p0[0] + dx, p0[1] + dy, p1[0] + dx, p1[1] + dy, WH, 1, a); } else { circ(p0[0], p0[1], 0.07, WH, true, a); circ(p1[0], p1[1], 0.07, WH, true, a); ln(p0[0], p0[1], p1[0], p1[1], WH, 1, a * 0.5); } }); };
           if (merge < 1) {
             segs(W, s1, sg(t, 0.1, 2.0), BLUE, 2, 1 - merge);
-            tx(s1(0.5, 0)[0], 2.4, 'Structural', GR, 'center', 11, sg(t, 0.3, 0.8) * (1 - merge));
             const a2 = sg(t, 2.3, 2.9) * (1 - merge);
             W.slice(0, 4).forEach(function (s) { const p0 = s2(s[0], s[1]), p1 = s2(s[2], s[3]); ln(p0[0], p0[1], p1[0], p1[1], DIM, 1, a2); });
             opn(s2, sg(t, 2.6, 3.8) * (1 - merge));
-            tx(s2(0.5, 0)[0], 2.4, 'Architectural', GR, 'center', 11, a2);
           }
           if (merge > 0) {
             const pl = s1, a = sg(t, 5.3, 5.9);
             rf(pl(0, 0.7)[0], pl(0, 0.7)[1], pl(1, 0)[0], pl(1, 0)[1], BLUE, 0.07 * a);
             M.forEach(function (s) { const p0 = pl(s[0], s[1]), p1 = pl(s[2], s[3]); ln(p0[0], p0[1], p1[0], p1[1], BLUE, 2.2, Math.max(merge * 0.6, a)); });
             opn(pl, a);
-            const a3 = sg(t, 6.2, 6.8);
-            tx(pl(0.22, 0.17)[0], pl(0.22, 0.17)[1], '+3.00', WH, 'center', 11, a3); tx(pl(0.72, 0.22)[0], pl(0.72, 0.22)[1], 'SL 150', WH, 'center', 11, a3);
-            tx(pl(0.72, 0.58)[0], pl(0.72, 0.58)[1], 'Pour 1', '#8FB0FF', 'center', 11, a3); tx(pl(0.22, 0.53)[0], pl(0.22, 0.53)[1], 'Pour 2', '#8FB0FF', 'center', 11, a3);
-            tick(-0.95, -2.95, 0.2, sg(t, 7, 7.4)); tx(-0.6, -2.95, 'Ready to modulate', WH, 'left', 11, sg(t, 7, 7.4));
           }
         }
       },
@@ -2771,7 +2761,7 @@ class Component extends DCLogic {
           const a1 = sg(t, 0.1, 0.8);
           rs(x(0), -2.25, x(9), 2.25, SOFT, 1.2, a1); rf(x(5.3), -0.75, x(7.2), 1.25, '#0B0B0C', a1); rs(x(5.3), -0.75, x(7.2), 1.25, SOFT, 1.2, a1);
           ln(x(0), 2.75, x(9), 2.75, DIM, 1, a1); ln(x(0), 2.6, x(0), 2.9, DIM, 1, a1); ln(x(9), 2.6, x(9), 2.9, DIM, 1, a1);
-          tx(0, 3.05, 'Wall 5.4 m', GR, 'center', 11, a1); tx(x(6.25), 0.25, 'Window', GR, 'center', 10, a1);
+          tx(0, 3.05, '5400', GR, 'center', 10, a1);
           const std = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [8, 9]];
           std.forEach(function (s, i) {
             const d = E(sg(t, 2.0 + i * 0.35, 2.5 + i * 0.35)); if (d <= 0) return;
@@ -2784,12 +2774,10 @@ class Component extends DCLogic {
             const d = E(sg(t, 4.8 + i * 0.4, 5.3 + i * 0.4)); if (d <= 0) return;
             rf(x(f[0]) + 0.03, f[1], x(f[2]) - 0.03, f[3], BLUE, 0.45 * d); rs(x(f[0]) + 0.03, f[1], x(f[2]) - 0.03, f[3], BLUE, 1.6, d);
           });
-          const a3 = sg(t, 6.6, 7.0);
-          tx(-2.2, -2.85, '6 standard', WH, 'center', 12, a3, '500'); tx(1.6, -2.85, '4 fillers', '#8FB0FF', 'center', 12, a3, '500');
         }
       },
       { // 4 fabrication drawings
-        st: ['Panel drawing', 'Cut list for the shop', 'Built to the drawing'], cut: [0, 2.4, 5.4], dur: 9, fit: [12.2, 7.6, -0.1, 0.3],
+        st: ['Panel drawing', 'Cut list for the shop', 'Built to the drawing'], cut: [0, 2.4, 5.4], dur: 8.6, fit: [11.4, 7.6, -0.1, 0.7],
         draw: function (t) {
           const X0 = -4.6, X1 = -3.4, Y0 = -2.9, Y1 = 2.9, a1 = sg(t, 0.1, 0.9);
           rs(X0, Y0, X1, Y1, BLUE, 1.6, a1); rs(X0 + 0.1, Y0 + 0.1, X1 - 0.1, Y1 - 0.1, SOFT, 1, a1);
@@ -2798,26 +2786,16 @@ class Component extends DCLogic {
           const a2d = sg(t, 1.3, 1.8);
           ln(X0, Y0 - 0.35, X1, Y0 - 0.35, DIM, 1, a2d); tx((X0 + X1) / 2, Y0 - 0.65, '600', WH, 'center', 10, a2d);
           ln(X0 - 0.3, Y0, X0 - 0.3, Y1, DIM, 1, a2d); tx(X0 - 0.62, 0, '2400', WH, 'center', 10, a2d);
-          const fade = 1 - 0.65 * sg(t, 5.4, 6.0);
-          const rows = [['Part', 'Size', 'Qty'], ['Skin plate', '600 × 2400', '1'], ['Side rail', '2400', '2'], ['Rib', '520', '4'], ['Pin holes', '—', '24']];
-          const TX = -2.3, TW = 4.3;
-          const aT = sg(t, 2.4, 2.8) * fade;
-          if (aT > 0) {
-            lnP(X1 + 0.15, 0, TX - 0.15, 0, sg(t, 2.4, 2.8), DIM, 1, fade);
-            rows.forEach(function (r, i) {
-              const a = (i ? sg(t, 2.7 + i * 0.5, 3.0 + i * 0.5) : aT) * fade, y = 1.9 - i * 0.62;
-              if (a <= 0) return;
-              tx(TX, y, r[0], i ? WH : GR, 'left', 11, a, i ? '400' : '500'); tx(TX + 2.2, y, r[1], i ? WH : GR, 'left', 11, a); tx(TX + TW, y, r[2], i ? '#8FB0FF' : GR, 'right', 11, a, '500');
-              ln(TX, y - 0.31, TX + TW, y - 0.31, DIM, 1, a);
-            });
-          }
-          const b = E(sg(t, 5.6, 6.6));
-          if (b > 0) {
-            lnP(TX + TW + 0.1, 0, 3.1, 0, b, DIM, 1, 1);
-            const p0 = 3.25, p1 = 4.45;
-            rf(p0, Y0, p1, L(Y0, Y1, b), '#c9ced6', 0.92); rs(p0, Y0, p1, L(Y0, Y1, b), '#e6e9ee', 1.2, 1);
-            for (let k = 1; k < 5; k++) { const y = L(Y0, Y1, k / 5); if (y < L(Y0, Y1, b)) ln(p0 + 0.08, y, p1 - 0.08, y, '#9aa3af', 1, 1); }
-            const a4 = sg(t, 6.8, 7.2); tick(3.85, Y1 + 0.5, 0.2, a4); tx(3.85, Y0 - 0.45, 'Matches drawing', WH, 'center', 11, a4);
+          const C = 2.6, HW = 0.6, rail = E(sg(t, 4.4, 5.4)), rib = E(sg(t, 5.3, 6.1)), solid = sg(t, 6.2, 6.8);
+          const ap = sg(t, 2.4, 3.0);
+          lnP(X1 + 0.25, 0, C - 2.0, 0, ap, DIM, 1, 1);
+          if (ap > 0) {
+            rf(C - HW, Y0, C + HW, Y1, '#c9ced6', 0.85 * solid);
+            rs(C - HW, Y0, C + HW, Y1, solid > 0 ? '#e6e9ee' : SOFT, 1.2, ap);
+            const off = (1 - rail) * 1.0, ra = sg(t, 2.8, 3.4);
+            rf(C - HW - 0.12 - off, Y0, C - HW - off, Y1, BLUE, 0.9 * ra); rf(C + HW + off, Y0, C + HW + 0.12 + off, Y1, BLUE, 0.9 * ra);
+            for (let k = 1; k < 5; k++) { const y = L(Y0, Y1, k / 5), ra2 = sg(t, 3.2 + k * 0.15, 3.5 + k * 0.15), ox = (1 - rib) * 2.0; rf(C - HW + 0.06 + ox, y - 0.05, C + HW - 0.06 + ox, y + 0.05, solid > 0 ? '#9aa3af' : WH, ra2); }
+            tick(C, Y1 + 0.5, 0.2, sg(t, 6.9, 7.3));
           }
         }
       },
@@ -2833,24 +2811,23 @@ class Component extends DCLogic {
             rf(x0 + 0.03, y0 + 0.03, x0 + CW - 0.03, y0 + CH - 0.03, BLUE, 0.22 * a * fade); rs(x0 + 0.03, y0 + 0.03, x0 + CW - 0.03, y0 + CH - 0.03, SOFT, 1, a * fade);
           }
           const area = (shown * 0.72).toFixed(1);
-          tx(X0, Y0 + NZ * CH + 0.45, 'Area', GR, 'left', 11, sg(t, 0.2, 0.6) * fade); tx(X0 + 0.8, Y0 + NZ * CH + 0.45, area + ' m²', WH, 'left', 12, sg(t, 0.2, 0.6) * fade, '500');
+          tx(X0, Y0 + NZ * CH + 0.45, area + ' m²', WH, 'left', 12, sg(t, 0.2, 0.6) * fade, '500');
           let pins = 0; const tot = (NX + 1) * (NZ + 1);
           for (let i = 0; i <= NX; i++) for (let j = 0; j <= NZ; j++) {
             const k = i * (NZ + 1) + j, a = sg(t, 2.7 + k * 0.045, 2.85 + k * 0.045); if (a <= 0) continue; pins++;
             circ(X0 + i * CW, Y0 + j * CH, 0.06, WH, true, a * fade);
           }
           const aP = sg(t, 2.7, 3.0) * fade;
-          tx(-X0, Y0 + NZ * CH + 0.45, 'Pins + wedges  ' + pins, WH, 'right', 12, aP, '500');
+          void aP; void tot; void pins;
           const b = sg(t, 5.4, 6.0);
           if (b > 0) {
             const bx = X0, bw = NX * CW, by = Y0 - 1.15, need = tot, stock = 38;
-            tx(bx, by + 0.42, 'Needed ' + need, WH, 'left', 11, b);
             const f1 = E(sg(t, 5.7, 6.6)), f2 = E(sg(t, 6.6, 7.2));
             rf(bx, by - 0.14, bx + bw * (stock / need) * f1, by + 0.14, BLUE, 0.85);
             rs(bx, by - 0.14, bx + bw, by + 0.14, SOFT, 1, b);
             if (f2 > 0) { rf(bx + bw * (stock / need), by - 0.14, bx + bw * (stock / need) + bw * ((need - stock) / need) * f2, by + 0.14, WH, 0.9); }
-            tx(bx, by - 0.5, 'In stock ' + stock, '#8FB0FF', 'left', 11, sg(t, 6.4, 6.8), '500');
-            tx(bx + bw, by - 0.5, 'Order only ' + (need - stock), WH, 'right', 11, sg(t, 7.1, 7.5), '500');
+            tx(bx, by - 0.5, 'in stock', '#8FB0FF', 'left', 10, sg(t, 6.4, 6.8));
+            tx(bx + bw, by - 0.5, 'to order', WH, 'right', 10, sg(t, 7.1, 7.5));
           }
         }
       },
@@ -2883,14 +2860,12 @@ class Component extends DCLogic {
             const top = px < sx1 ? Y + (px - sx0) * slope - 0.12 : sy1 - 0.12; if (top <= Y) return;
             ln(px, Y, px, top, SOFT, 1.2, a); ln(px - 0.15, Y, px + 0.15, Y, SOFT, 1.2, a);
           });
-          tx(-1.2, 0.4, 'Riser forms', '#8FB0FF', 'right', 11, sg(t, 3.2, 3.6)); tx(1.0, -1.6, 'Soffit + props', '#8FB0FF', 'left', 11, sg(t, 4.6, 5.0));
           const c = E(sg(t, 5.4, 7.0));
           if (c > 0) {
             ctx.save(); const top = P(0, L(Y, y, c)); ctx.beginPath(); ctx.rect(0, top[1], S.w, S.h); ctx.clip();
             const poly = [P(X, Y)].concat(nose.slice(1).map(function (q) { return P(q[0], q[1]); })).concat([P(4.2, sy1), P(sx1, sy1), P(sx0, Y)]);
             ctx.globalAlpha = 0.85; ctx.fillStyle = '#9d9b95'; ctx.beginPath(); poly.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
           }
-          const a3 = sg(t, 7.1, 7.5); tick(-3.1, 2.35, 0.2, a3); tx(-2.75, 2.35, 'Poured with the slab, no extra cycle', WH, 'left', 11, a3);
         }
       },
       { // 7 on-site assistance
@@ -2905,24 +2880,22 @@ class Component extends DCLogic {
             if (con < 1) { rs(BX0, y0, BX0 + 0.12, L(y0, y1, pan), BLUE, 1, 1); rf(BX0, y0, BX0 + 0.12, L(y0, y1, pan), BLUE, 0.7); rf(BX1 - 0.12, y0, BX1, L(y0, y1, pan), BLUE, 0.7); }
             if (con > 0) { rf(BX0, y0, BX1, L(y0, y1, con), '#9d9b95', 0.85); }
             rs(BX0, y0, BX1, y1, SOFT, 1, pan);
-            tx(BX0 - 0.35, (y0 + y1) / 2, 'Cycle ' + (i + 1), i < 2 ? '#8FB0FF' : GR, 'right', 11, pan);
+            tx(BX0 - 0.35, (y0 + y1) / 2, String(i + 1), i < 2 ? '#8FB0FF' : GR, 'right', 10, pan);
           });
           const eng = 1 - sg(t, 3.2, 3.8), engY = G + Math.min(1, Math.floor(clamp(t - 0.2, 0, 3.1) / 1.6)) * FH + FH + 0.05;
           person(2.4, Math.min(engY, G + 2 * FH + 0.05), WH, eng, true);
-          tx(2.4, Math.min(engY, G + 2 * FH + 0.05) - 0.85, 'Our engineer', WH, 'center', 11, eng * sg(t, 0.4, 0.8));
           const crewA = sg(t, 0.2, 0.6);
           const top = function (k) { return G + Math.min(6, k) * FH + 0.05; };
           const lvl = t < 3.1 ? (t < 1.5 ? 0 : 1) : t < 4.5 ? 2 : t < 5.8 ? 3 : t < 6.9 ? 4 : 5;
           [-0.9, 0, 0.9].forEach(function (cx) { person(cx, top(lvl + (t > 0.2 ? 1 : 0)), SOFT, crewA, false); });
           const ph = sg(t, 3.4, 3.9) * (1 - sg(t, 6.0, 6.4));
-          if (ph > 0) { rs(2.5, G + 0.6, 2.9, G + 1.3, WH, 1.2, ph); circ(2.7, G + 0.72, 0.04, WH, true, ph); tx(3.05, G + 0.95, 'On call', WH, 'left', 11, ph); }
-          const a3 = sg(t, 6.4, 6.9); tick(2.35, G + 2.2, 0.2, a3); tx(2.7, G + 2.2, 'Crew runs it', WH, 'left', 11, a3);
+          if (ph > 0) { rs(2.5, G + 0.6, 2.9, G + 1.3, WH, 1.2, ph); circ(2.7, G + 0.72, 0.04, WH, true, ph); }
         }
       }
     ];
     const chip = function (on, done) { return 'display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;white-space:nowrap;transition:all 300ms;border:1px solid ' + (on ? '#2F6BFF' : 'rgba(255,255,255,.12)') + ';background:' + (on ? 'rgba(47,107,255,.18)' : 'transparent') + ';color:' + (on ? '#FFFFFF' : done ? '#B5B5B0' : '#6E6E6A') + ';'; };
     const renderSteps = function (k, ph) {
-      if (!stEl) return;
+      if (!stEl || stEl) return;
       const sc = SC[k];
       stEl.innerHTML = sc.st.map(function (s, i) { return '<span style="' + chip(i === ph, i < ph) + '"><span style="font-variant-numeric:tabular-nums;color:' + (i === ph ? '#8FB0FF' : 'inherit') + ';">' + (i + 1) + '</span>' + s + '</span>'; }).join('');
     };
@@ -2931,7 +2904,7 @@ class Component extends DCLogic {
     this._svSet = set;
     const frameFn = function (now) {
       if (!S.alive) return;
-      if (!S.w || (stEl && stEl.parentElement.offsetHeight !== S.capH)) size();
+      const ceH = D.querySelector('[data-svcap]'); if (!S.w || (ceH && ceH.offsetHeight !== S.capH)) size();
       ctx.clearRect(0, 0, cv.width, cv.height);
       const sc = SC[S.cur], el = (now - S.t0) / 1000;
       let t = reduce ? sc.dur - 0.01 : el % (sc.dur + 0.8);
