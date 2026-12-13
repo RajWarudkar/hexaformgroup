@@ -2198,6 +2198,10 @@
       <div data-svleft="1">
         <span style="font-size: 20px; color: #8A8A85">Services</span>
         <h2 data-rvl="1" style="margin:20px 0 0;font-size:clamp(32px,3.4vw,56px);line-height:1.05;font-weight:400;letter-spacing:-0.045em;"><span style="display:block;overflow:hidden;"><span data-ln="1">One desk,</span></span><span style="display:block;overflow:hidden;"><span data-ln="1" style="transition-delay:110ms;">the whole system.</span></span></h2>
+        <div data-svanim="1" style="position:relative;margin-top:clamp(28px,5vh,56px);width:100%;max-width:460px;height:min(42vh,360px);">
+          <canvas data-svcv="1" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block;"></canvas>
+          <div style="position:absolute;left:0;bottom:0;display:flex;gap:10px;align-items:baseline;font-size:13px;color:#8A8A85;pointer-events:none;"><span data-svn="1" style="color:#2F6BFF;font-variant-numeric:tabular-nums;">01</span><span data-svt="1">New, refurbishment and redesign formwork</span></div>
+        </div>
       </div>
       <div style="grid-column:span 2;min-width:0;">
         <sc-for list="{{ services }}" as="s" hint-placeholder-count="7">
@@ -2637,13 +2641,201 @@ class Component extends DCLogic {
     size(); onScroll();
     setTimeout(function () { size(); onScroll(); }, 700);
     this._shell3d();
+    this._svAnim();
     const svs = D.querySelectorAll('[data-svitem]');
     if (svs.length) {
-      const svOn = function (el) { svs.forEach(function (x) { x.toggleAttribute('data-on', x === el); }); };
+      const svOn = (el) => { svs.forEach(function (x) { x.toggleAttribute('data-on', x === el); }); if (this._svSet && innerWidth >= 760) this._svSet(Array.prototype.indexOf.call(svs, el)); };
       svOn(svs[0]);
       this._svio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) svOn(e.target); }); }, { rootMargin: '-45% 0px -45% 0px' });
       svs.forEach((el) => this._svio.observe(el));
     }
+  }
+  _svAnim() {
+    const D = document, wrap = D.querySelector('[data-svanim]'), cv = D.querySelector('[data-svcv]');
+    if (!wrap || !cv || this._sva) return;
+    const ctx = cv.getContext('2d'); if (!ctx) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const S = { cur: 0, prev: -1, t0: performance.now(), vis: false, raf: 0, w: 0, h: 0, alive: true, cache: {}, cyc: 0 };
+    this._sva = S;
+    const nEl = D.querySelector('[data-svn]'), tEl = D.querySelector('[data-svt]');
+    const titles = Array.from(D.querySelectorAll('[data-svitem]')).map(function (el) { const c = el.children[1]; return c ? c.textContent.trim() : ''; });
+    const clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+    const ease = function (t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); };
+    const ST = { main: ['#2F6BFF', 1.6], soft: ['rgba(143,176,255,.78)', 1], dim: ['rgba(143,176,255,.3)', 1], white: ['rgba(245,245,242,.88)', 1.3] };
+    const FB = 'rgba(47,107,255,.28)', FL = 'rgba(47,107,255,.10)';
+    const size = function () {
+      const r = wrap.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      if (!r.width || !r.height) return;
+      S.w = r.width; S.h = r.height - 30; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); S.cache = {};
+    };
+    const mk = function () {
+      const o = { s: [], f: [], x: [], L: 0 };
+      o.line = function (a, b, st) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); o.s.push([a, b, st, l]); o.L += l; return o; };
+      o.poly = function (pts, st, close) { for (let i = 0; i < pts.length - 1; i++) o.line(pts[i], pts[i + 1], st); if (close) o.line(pts[pts.length - 1], pts[0], st); return o; };
+      o.fill = function (pts, col, at) { o.f.push([pts, col, at]); return o; };
+      o.text = function (p, txt, at, al) { o.x.push([p, txt, at, al || 'center']); return o; };
+      return o;
+    };
+    // a scene is built in its own units and fitted to the box
+    const frame = function (ew, eh, oy) {
+      const u = Math.min(S.w / ew, S.h / eh), cx = S.w / 2, cy = S.h / 2 + (oy || 0) * u;
+      return { u: u, p: function (x, y) { return [cx + x * u, cy - y * u]; }, i: function (x, y, z) { return [cx + (x - z) * 0.866 * u, cy + (x + z) * 0.5 * u - y * u]; } };
+    };
+    const rect = function (o, F, x0, y0, x1, y1, st) { o.poly([F.p(x0, y0), F.p(x1, y0), F.p(x1, y1), F.p(x0, y1)], st, true); };
+    const rp = function (F, x0, y0, x1, y1) { return [F.p(x0, y0), F.p(x1, y0), F.p(x1, y1), F.p(x0, y1)]; };
+    const SC = [
+      function () { // 1 new / refurbishment / redesign: yard stack reused in a new wall
+        const F = frame(11.5, 7.2), o = mk();
+        o.line(F.p(-5.4, -2.3), F.p(5.2, -2.3), 'dim');
+        [[-2.3, -2.0], [-1.95, -1.65], [-1.6, -1.3]].forEach(function (y) { rect(o, F, -5, y[0], -2.1, y[1], 'soft'); o.fill(rp(F, -5, y[0], -2.1, y[1]), FB, 0.45); });
+        for (let k = 0; k < 5; k++) {
+          const x0 = -0.4 + k * 1.05, x1 = x0 + 0.95;
+          rect(o, F, x0, -2.3, x1, 2.3, 'main');
+          [-1.15, 0, 1.15].forEach(function (y) { o.line(F.p(x0 + 0.12, y), F.p(x1 - 0.12, y), 'dim'); });
+          if (k === 1 || k === 3) o.fill(rp(F, x0, -2.3, x1, 2.3), FB, 0.8);
+        }
+        const pts = []; for (let k = 0; k <= 24; k++) { const t = k / 24, x = -3.5 + (1.6 + 3.5) * t, y = -1.1 + Math.sin(t * Math.PI) * 3.6 + t * 1.2; pts.push(F.p(x, y)); }
+        for (let k = 0; k < 24; k += 2) o.line(pts[k], pts[k + 1], 'soft');
+        o.text(F.p(-3.55, -2.95), 'Yard stock', 0.5); o.text(F.p(2.15, -2.95), 'Reused + new', 0.85);
+        o.path = pts; return o;
+      },
+      function () { // 2 shell plan
+        const F = frame(13, 9.6, -0.9), o = mk(), H = 1.7;
+        const outer = [[-4, -3], [4, -3], [4, 3], [-4, 3]];
+        const inner = [[[-0.5, -3], [-0.5, 3]], [[-4, 0], [-0.5, 0]], [[-0.5, 0.8], [4, 0.8]]];
+        o.fill(outer.map(function (q) { return F.i(q[0], 0, q[1]); }), FL, 0.3);
+        o.poly(outer.map(function (q) { return F.i(q[0], 0, q[1]); }), 'main', true);
+        inner.forEach(function (w) { o.line(F.i(w[0][0], 0, w[0][1]), F.i(w[1][0], 0, w[1][1]), 'main'); });
+        outer.concat([[-0.5, -3], [-0.5, 3], [-4, 0], [4, 0.8]]).forEach(function (q) { o.line(F.i(q[0], 0, q[1]), F.i(q[0], H, q[1]), 'soft'); });
+        o.poly(outer.map(function (q) { return F.i(q[0], H, q[1]); }), 'soft', true);
+        inner.forEach(function (w) { o.line(F.i(w[0][0], H, w[0][1]), F.i(w[1][0], H, w[1][1]), 'soft'); });
+        o.dots = outer.map(function (q) { return F.i(q[0], H, q[1]); }); return o;
+      },
+      function () { // 3 modulation: elevation split into 600 mm panels
+        const F = frame(11.6, 7.8, -0.3), o = mk();
+        rect(o, F, -5, -2.3, 5, 2.3, 'main'); rect(o, F, 0.4, -0.3, 2.6, 1.5, 'main');
+        o.fill(rp(F, 0, -2.3, 0.4, 2.3), FB, 0.55); o.fill(rp(F, 2.6, -2.3, 3, 2.3), FB, 0.7); o.fill(rp(F, 0.4, 1.5, 2.6, 2.3), FB, 0.8);
+        [-4, -3, -2, -1, 0, 0.4, 2.6, 3, 4].forEach(function (x) {
+          if (x > 0.4 && x < 2.6) return;
+          o.line(F.p(x, -2.3), F.p(x, 2.3), 'soft');
+        });
+        [1.5].forEach(function (x) { o.line(F.p(x, 1.5), F.p(x, 2.3), 'soft'); o.line(F.p(x, -2.3), F.p(x, -0.3), 'soft'); });
+        o.line(F.p(-5, 2.95), F.p(5, 2.95), 'dim');
+        [-5, -4, -3, -2, -1, 0, 0.4, 2.6, 3, 4, 5].forEach(function (x) { o.line(F.p(x, 2.8), F.p(x, 3.1), 'dim'); });
+        o.text(F.p(-4.5, 3.35), '600', 0.6); o.text(F.p(-3.5, 3.35), '600', 0.62); o.text(F.p(0.2, 3.35), '200', 0.7);
+        o.scan = [F.p(-5, 2.3), F.p(5, -2.3)]; return o;
+      },
+      function () { // 4 fabrication drawing of one panel with corner detail
+        const F = frame(10.5, 9.4, 0), o = mk(), X = -1.4;
+        const fr = [F.p(X - 0.9, -3.4), F.p(X + 0.9, -3.4), F.p(X + 0.9, 3.4), F.p(X - 0.9, 3.4)];
+        o.poly(fr, 'main', true); rect(o, F, X - 0.75, -3.25, X + 0.75, 3.25, 'soft');
+        [-2.27, -1.13, 0, 1.13, 2.27].forEach(function (y) { o.line(F.p(X - 0.75, y), F.p(X + 0.75, y), 'soft'); });
+        for (let y = -3.0; y <= 3.0; y += 0.6) { rect(o, F, X - 0.86, y - 0.05, X - 0.78, y + 0.05, 'dim'); rect(o, F, X + 0.78, y - 0.05, X + 0.86, y + 0.05, 'dim'); }
+        o.line(F.p(X - 1.6, -3.4), F.p(X - 1.6, 3.4), 'dim'); o.line(F.p(X - 1.75, -3.4), F.p(X - 1.45, -3.4), 'dim'); o.line(F.p(X - 1.75, 3.4), F.p(X - 1.45, 3.4), 'dim');
+        o.line(F.p(X - 0.9, -4.05), F.p(X + 0.9, -4.05), 'dim'); o.line(F.p(X - 0.9, -4.2), F.p(X - 0.9, -3.9), 'dim'); o.line(F.p(X + 0.9, -4.2), F.p(X + 0.9, -3.9), 'dim');
+        o.text(F.p(X - 2.25, 0), '2400', 0.55); o.text(F.p(X, -4.5), '600', 0.6);
+        const C = [X + 0.9, 3.4], M = [2.9, 1.6], cr = 0.45, mr = 1.7, circ = function (c, r) { const a = []; for (let k = 0; k <= 32; k++) { const t = k / 32 * Math.PI * 2; a.push(F.p(c[0] + Math.cos(t) * r, c[1] + Math.sin(t) * r)); } return a; };
+        o.poly(circ(C, cr), 'soft'); o.line(F.p(C[0] + cr * 0.7, C[1] - cr * 0.7), F.p(M[0] - mr * 0.7, M[1] + mr * 0.7), 'dim'); o.poly(circ(M, mr), 'soft');
+        o.poly([F.p(M[0] - 1.1, M[1] + 0.9), F.p(M[0] + 0.9, M[1] + 0.9), F.p(M[0] + 0.9, M[1] - 1.1)], 'main');
+        o.poly([F.p(M[0] - 1.1, M[1] + 0.6), F.p(M[0] + 0.6, M[1] + 0.6), F.p(M[0] + 0.6, M[1] - 1.1)], 'main');
+        o.fill([F.p(M[0] - 1.1, M[1] + 0.9), F.p(M[0] + 0.9, M[1] + 0.9), F.p(M[0] + 0.9, M[1] - 1.1), F.p(M[0] + 0.6, M[1] - 1.1), F.p(M[0] + 0.6, M[1] + 0.6), F.p(M[0] - 1.1, M[1] + 0.6)], FB, 0.9);
+        o.text(F.p(M[0], M[1] - 2.25), 'Corner detail', 0.92);
+        o.loop = fr; return o;
+      },
+      function () { // 5 accessories list & area estimation
+        const F = frame(11, 8.4, 1.15), o = mk();
+        const cells = [];
+        for (let x = -3; x <= 3; x++) o.line(F.i(x, 0, -2), F.i(x, 0, 2), 'soft');
+        for (let z = -2; z <= 2; z++) o.line(F.i(-3, 0, z), F.i(3, 0, z), 'soft');
+        for (let x = -3; x < 3; x++) for (let z = -2; z < 2; z++) cells.push([F.i(x, 0, z), F.i(x + 1, 0, z), F.i(x + 1, 0, z + 1), F.i(x, 0, z + 1)]);
+        cells.forEach(function (c, k) { o.fill(c, FL, 0.35 + 0.55 * k / cells.length); });
+        const top = 3.3, ic = [-3.3, -1.1, 1.1, 3.3];
+        o.line(F.p(ic[0], top + 0.9), F.p(ic[0], top - 0.7), 'white'); o.poly([F.p(ic[0] - 0.25, top + 0.9), F.p(ic[0] + 0.25, top + 0.9)], 'white');
+        o.poly([F.p(ic[1] - 0.45, top - 0.6), F.p(ic[1] + 0.45, top - 0.6), F.p(ic[1] - 0.45, top + 0.8)], 'white', true);
+        o.line(F.p(ic[2] - 0.7, top + 0.1), F.p(ic[2] + 0.7, top + 0.1), 'white'); rect(o, F, ic[2] - 0.55, top - 0.35, ic[2] - 0.4, top + 0.55, 'white'); rect(o, F, ic[2] + 0.4, top - 0.35, ic[2] + 0.55, top + 0.55, 'white');
+        o.line(F.p(ic[3], top - 0.7), F.p(ic[3], top + 0.9), 'white'); o.line(F.p(ic[3] - 0.35, top - 0.7), F.p(ic[3] + 0.35, top - 0.7), 'white'); o.line(F.p(ic[3] - 0.3, top + 0.9), F.p(ic[3] + 0.3, top + 0.9), 'white');
+        ['Pin', 'Wedge', 'Tie', 'Prop'].forEach(function (t, k) { o.text(F.p(ic[k], top + 1.3), t, 0.7 + k * 0.05); });
+        o.cells = cells; return o;
+      },
+      function () { // 6 staircase design: section with soffit formwork and props
+        const F = frame(11, 7.6, -0.2), o = mk();
+        o.line(F.p(-5, -2.5), F.p(5, -2.5), 'dim');
+        const st = [F.p(-4, -2.5)]; let x = -4, y = -2.5;
+        for (let k = 0; k < 8; k++) { y += 0.55; st.push(F.p(x, y)); x += 0.8; st.push(F.p(x, y)); }
+        st.push(F.p(4.2, y)); o.poly(st, 'main');
+        const sof = [F.p(-3.0, -2.5), F.p(2.4, 1.21), F.p(4.2, 1.21)];
+        o.poly(sof, 'main'); o.line(F.p(4.2, 1.21), F.p(4.2, 1.9), 'main');
+        const fw = [F.p(-2.82, -2.5), F.p(2.4, 1.09), F.p(4.2, 1.09), F.p(4.2, 1.21), F.p(2.4, 1.21), F.p(-3.0, -2.5)];
+        o.fill(fw, 'rgba(47,107,255,.55)', 0.6);
+        [-1.5, -0.2, 1.1, 2.4, 3.5].forEach(function (px) { const sy = px < 2.4 ? -2.5 + (px + 3.0) * 0.6875 - 0.12 : 1.09; o.line(F.p(px, sy), F.p(px, -2.5), 'soft'); o.line(F.p(px - 0.18, -2.5), F.p(px + 0.18, -2.5), 'soft'); });
+        o.stairs = st; return o;
+      },
+      function () { // 7 on-site assistance: floors stacking, panel set craned up
+        const F = frame(11, 10.5, -1.4), o = mk(), fl = 4, h = 1;
+        const fp = [[-2, -1.5], [2, -1.5], [2, 1.5], [-2, 1.5]];
+        for (let k = 0; k <= fl; k++) {
+          o.poly(fp.map(function (q) { return F.i(q[0], k * h, q[1]); }), k === fl ? 'main' : 'soft', true);
+          if (k < fl) fp.forEach(function (q) { o.line(F.i(q[0], k * h, q[1]), F.i(q[0], (k + 1) * h, q[1]), 'soft'); });
+        }
+        o.line(F.i(3.4, 0, -1.6), F.i(3.4, 6.2, -1.6), 'white');
+        o.line(F.i(3.4, 6.2, -1.6), F.i(-1.2, 6.2, -1.6), 'white'); o.line(F.i(3.4, 6.2, -1.6), F.i(4.6, 6.2, -1.6), 'white');
+        o.F = F; o.fl = fl; o.fp = fp; return o;
+      }
+    ];
+    const scene = function (k) { if (!S.cache[k]) S.cache[k] = SC[k](); return S.cache[k]; };
+    const paint = function (o, t, alpha) {
+      o.f.forEach(function (f) { const a = clamp((t - f[2]) / 0.15, 0, 1); if (a <= 0) return; ctx.globalAlpha = alpha * a; ctx.fillStyle = f[1]; ctx.beginPath(); f[0].forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fill(); });
+      ctx.globalAlpha = alpha; ctx.lineCap = 'round';
+      let rem = t * o.L;
+      for (let k = 0; k < o.s.length && rem > 0; k++) {
+        const s = o.s[k], f = Math.min(1, rem / (s[3] || 1)), sty = ST[s[2]];
+        ctx.strokeStyle = sty[0]; ctx.lineWidth = sty[1];
+        ctx.beginPath(); ctx.moveTo(s[0][0], s[0][1]); ctx.lineTo(s[0][0] + (s[1][0] - s[0][0]) * f, s[0][1] + (s[1][1] - s[0][1]) * f); ctx.stroke();
+        rem -= s[3];
+      }
+      ctx.font = '11px Geist, ui-sans-serif, system-ui, sans-serif'; ctx.textBaseline = 'middle';
+      o.x.forEach(function (x) { const a = clamp((t - x[2]) / 0.12, 0, 1); if (a <= 0) return; ctx.globalAlpha = alpha * a; ctx.fillStyle = '#8A8A85'; ctx.textAlign = x[3]; ctx.fillText(x[1], x[0][0], x[0][1]); });
+      ctx.globalAlpha = 1;
+    };
+    const dot = function (p, r, a) { ctx.globalAlpha = a; ctx.fillStyle = '#8FB0FF'; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = a * 0.25; ctx.beginPath(); ctx.arc(p[0], p[1], r * 3, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; };
+    const along = function (pts, t) { let L = 0; const seg = []; for (let k = 0; k < pts.length - 1; k++) { const l = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]); seg.push(l); L += l; } let r = t * L; for (let k = 0; k < seg.length; k++) { if (r <= seg[k]) { const f = r / (seg[k] || 1); return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f]; } r -= seg[k]; } return pts[pts.length - 1]; };
+    const idle = function (k, o, a, time) {
+      if (a <= 0) return;
+      if (k === 0) dot(along(o.path, (time * 0.35) % 1), 2.4, a);
+      if (k === 1) o.dots.forEach(function (p, i) { dot(p, 2 + Math.sin(time * 3 + i) * 0.8, a * 0.9); });
+      if (k === 2) { const f = (time * 0.25) % 1, x = o.scan[0][0] + (o.scan[1][0] - o.scan[0][0]) * f; ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#8FB0FF'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, o.scan[0][1] - 4); ctx.lineTo(x, o.scan[1][1] + 4); ctx.stroke(); ctx.globalAlpha = 1; }
+      if (k === 3) dot(along(o.loop.concat([o.loop[0]]), (time * 0.18) % 1), 2.4, a);
+      if (k === 4) { const c = o.cells[Math.floor(time * 3) % o.cells.length]; ctx.globalAlpha = a * 0.45; ctx.fillStyle = '#2F6BFF'; ctx.beginPath(); c.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+      if (k === 5) dot(along(o.stairs, (time * 0.22) % 1), 2.4, a);
+      if (k === 6) {
+        const F = o.F, cyc = (time * 0.3) % 1, up = ease(cyc / 0.6), y = 1 + up * (o.fl - 0.0) + 0.0, hk = F.i(0, 6.2, -1.6), ld = F.i(0, Math.min(5.6, 0.6 + up * 5), -1.6);
+        ctx.globalAlpha = a * 0.8; ctx.strokeStyle = 'rgba(245,245,242,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hk[0], hk[1]); ctx.lineTo(ld[0], ld[1]); ctx.stroke();
+        ctx.fillStyle = '#2F6BFF'; ctx.fillRect(ld[0] - 9, ld[1], 18, 7);
+        const band = o.fp.map(function (q) { return F.i(q[0], o.fl + 0.15 + 0.7 * ease((cyc - 0.55) / 0.4), q[1]); });
+        if (cyc > 0.55) { ctx.globalAlpha = a * 0.35; ctx.fillStyle = '#2F6BFF'; ctx.beginPath(); band.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fill(); }
+        ctx.globalAlpha = 1; void y;
+      }
+    };
+    const setCap = function (k) { if (nEl) nEl.textContent = '0' + (k + 1); if (tEl) tEl.textContent = titles[k] || ''; };
+    const set = function (k) { if (k === S.cur || k < 0 || k > 6) return; S.prev = S.cur; S.cur = k; S.t0 = performance.now(); setCap(k); };
+    this._svSet = set;
+    const frameFn = function (now) {
+      if (!S.alive) return;
+      if (!S.w) size();
+      ctx.clearRect(0, 0, S.w, S.h + 30);
+      const time = now / 1000, el = (now - S.t0) / 1000;
+      if (S.prev >= 0 && el < 0.35) paint(scene(S.prev), 1, 1 - el / 0.35);
+      const t = reduce ? 1 : ease((el - 0.15) / 1.5);
+      if (el > 0.15 || reduce) { const o = scene(S.cur); paint(o, t, 1); if (!reduce) idle(S.cur, o, clamp((t - 0.85) / 0.15, 0, 1), time); }
+      if (innerWidth < 760 && !reduce && el > 3.6) set((S.cur + 1) % 7);
+      S.raf = S.vis ? requestAnimationFrame(frameFn) : 0;
+    };
+    const ro = new ResizeObserver(function () { size(); }); ro.observe(wrap);
+    const vio = new IntersectionObserver(function (es) { S.vis = es[0].isIntersecting; if (S.vis && !S.raf) S.raf = requestAnimationFrame(frameFn); });
+    vio.observe(wrap);
+    setCap(0); size();
+    this._svaDispose = function () { S.alive = false; cancelAnimationFrame(S.raf); ro.disconnect(); vio.disconnect(); };
   }
   _shell3d() {
     const D = document, sec = D.querySelector('[data-shell]');
@@ -3111,6 +3303,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     if (this._shDispose) this._shDispose();
     if (this._svio) this._svio.disconnect();
+    if (this._svaDispose) this._svaDispose();
     clearInterval(this._t);
     if (this._io) this._io.disconnect();
     if (this._co) this._co.disconnect();
