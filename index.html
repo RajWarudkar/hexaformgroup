@@ -2057,7 +2057,17 @@
   [data-shok][data-on]{opacity:1;transform:translate(-50%,0) scale(1);}
   [data-shellbox][data-fallback] canvas{display:none;}
   [data-shellcv]{-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 12%,#000 88%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 10%,#000 86%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0%,#000 12%,#000 88%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 10%,#000 86%,transparent 100%);mask-composite:intersect;}
-  @media (max-width:900px){
+  @media (min-width:901px) and (max-height:860px){
+    [data-shellpin]{padding-top:88px !important;padding-bottom:24px !important;}
+    [data-shell] h2{font-size:clamp(28px,3.1vw,46px) !important;}
+    [data-shell] [data-step]{padding:11px 0 !important;}
+    [data-shell] [data-step] > div > span{font-size:17px !important;}
+    [data-shell] [data-sd] > span{font-size:13.5px !important;}
+  }
+  @media (min-width:901px) and (max-height:740px){
+    [data-shell] [data-rv][style*="max-width:38ch"]{display:none !important;}
+  }
+  @media (max-width:900px), (max-height:559px){
     [data-shell]{height:auto !important;}
     [data-shellpin]{position:relative !important;top:auto !important;height:auto !important;grid-template-columns:minmax(0,1fr) !important;grid-template-rows:auto !important;grid-template-areas:'head' 'box' 'steps' !important;row-gap:28px;padding:clamp(72px,12vh,120px) 20px clamp(56px,10vh,96px) !important;}
     [data-shellbox]{position:sticky !important;top:66px;align-self:start;height:46svh;min-height:280px;z-index:2;background:#F5F5F2;}
@@ -2217,13 +2227,13 @@
   </section>
 
   <section data-label="Process" data-shell="1" style="background:#F5F5F2;color:#0B0B0C;position:relative;">
-    <div data-shellpin="1" style="position:sticky;top:0;height:100vh;max-width:1600px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,8fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:'head box' 'steps box';column-gap:clamp(32px,4vw,72px);padding:104px clamp(20px,4vw,64px) 40px;">
+    <div data-shellpin="1" style="position:sticky;top:0;height:100vh;max-width:1600px;margin:0 auto;box-sizing:border-box;display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,8fr);grid-template-rows:auto minmax(auto,1fr);grid-template-areas:'head box' 'steps box';column-gap:clamp(32px,4vw,72px);padding:104px clamp(20px,4vw,64px) 40px;">
       <div style="grid-area:head;">
         <span style="font-size: 20px; color: #7A7A75">Process</span>
         <h2 data-rvl="1" style="margin:16px 0 0;font-size:clamp(32px,3.6vw,60px);line-height:1.05;font-weight:400;letter-spacing:-0.045em;"><span style="display:block;overflow:hidden;"><span data-ln="1">Drawings in, shell up.</span></span></h2>
         <p data-rv="1" style="margin:20px 0 0;max-width:38ch;font-size:16px;line-height:1.6;color:#5A5A55;">Follow one floor from your GFC set to a cast slab. Every panel you see is placed by our modulation drawings.</p>
       </div>
-      <div data-shsteps="1" style="grid-area:steps;align-self:end;display:grid;">
+      <div data-shsteps="1" style="grid-area:steps;align-self:end;display:grid;padding-top:24px;">
         <sc-for list="{{ steps }}" as="p" hint-placeholder-count="5">
           <div data-step="1" style="display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;padding:16px 0;border-top:1px solid rgba(11,11,12,.12);">
             <span data-stepn="1" style="font-size:13px;color:#2F6BFF;padding-top:4px;font-variant-numeric:tabular-nums;">{{ p.n }}</span>
@@ -2237,7 +2247,7 @@
       <div data-shellbox="1" style="grid-area:box;position:relative;min-height:0;overflow:hidden;">
         <div data-shcall="1" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;"></div>
         <canvas data-shellcv="1" role="img" aria-label="3D animation of a building floor being formed in aluminium formwork, from drawings to a cast slab" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;"></canvas>
-        <div data-shlegend="1" style="position:absolute;top:20px;right:20px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px;pointer-events:none;font-size:12px;color:#5A5A55;">
+        <div data-shlegend="1" style="position:absolute;bottom:30px;right:20px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px;pointer-events:none;font-size:12px;color:#5A5A55;">
           <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#C9CFD8;border:1px solid #9AA3AF;"></span>Aluminium panel</span>
           <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#7EA2FF;border:1px solid #2F6BFF;"></span>Filler / special</span>
           <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#C8C6BF;border:1px solid #A6A49D;"></span>Concrete</span>
@@ -2678,8 +2688,8 @@ class Component extends DCLogic {
       return o;
     };
     // a scene is built in its own units and fitted to the box
-    const frame = function (ew, eh, oy) {
-      const u = Math.min(S.w / ew, S.h / eh), cx = S.w / 2, cy = S.h / 2 + (oy || 0) * u;
+    const frame = function (ew, eh, oy, ox) {
+      const u = Math.min(S.w / ew, S.h / eh), cx = S.w / 2 + (ox || 0) * u, cy = S.h / 2 + (oy || 0) * u;
       return { u: u, p: function (x, y) { return [cx + x * u, cy - y * u]; }, i: function (x, y, z) { return [cx + (x - z) * 0.866 * u, cy + (x + z) * 0.5 * u - y * u]; } };
     };
     const rect = function (o, F, x0, y0, x1, y1, st) { o.poly([F.p(x0, y0), F.p(x1, y0), F.p(x1, y1), F.p(x0, y1)], st, true); };
@@ -2701,7 +2711,7 @@ class Component extends DCLogic {
         o.path = pts; return o;
       },
       function () { // 2 shell plan
-        const F = frame(13, 9.6, -0.9), o = mk(), H = 1.7;
+        const F = frame(14.2, 9.8, 0.85), o = mk(), H = 1.7;
         const outer = [[-4, -3], [4, -3], [4, 3], [-4, 3]];
         const inner = [[[-0.5, -3], [-0.5, 3]], [[-4, 0], [-0.5, 0]], [[-0.5, 0.8], [4, 0.8]]];
         o.fill(outer.map(function (q) { return F.i(q[0], 0, q[1]); }), FL, 0.3);
@@ -2713,7 +2723,7 @@ class Component extends DCLogic {
         o.dots = outer.map(function (q) { return F.i(q[0], H, q[1]); }); return o;
       },
       function () { // 3 modulation: elevation split into 600 mm panels
-        const F = frame(11.6, 7.8, -0.3), o = mk();
+        const F = frame(11.6, 6.8, 0.5), o = mk();
         rect(o, F, -5, -2.3, 5, 2.3, 'main'); rect(o, F, 0.4, -0.3, 2.6, 1.5, 'main');
         o.fill(rp(F, 0, -2.3, 0.4, 2.3), FB, 0.55); o.fill(rp(F, 2.6, -2.3, 3, 2.3), FB, 0.7); o.fill(rp(F, 0.4, 1.5, 2.6, 2.3), FB, 0.8);
         [-4, -3, -2, -1, 0, 0.4, 2.6, 3, 4].forEach(function (x) {
@@ -2727,7 +2737,7 @@ class Component extends DCLogic {
         o.scan = [F.p(-5, 2.3), F.p(5, -2.3)]; return o;
       },
       function () { // 4 fabrication drawing of one panel with corner detail
-        const F = frame(10.5, 9.4, 0), o = mk(), X = -1.4;
+        const F = frame(9.8, 9.2, -0.55, -0.5), o = mk(), X = -1.4;
         const fr = [F.p(X - 0.9, -3.4), F.p(X + 0.9, -3.4), F.p(X + 0.9, 3.4), F.p(X - 0.9, 3.4)];
         o.poly(fr, 'main', true); rect(o, F, X - 0.75, -3.25, X + 0.75, 3.25, 'soft');
         [-2.27, -1.13, 0, 1.13, 2.27].forEach(function (y) { o.line(F.p(X - 0.75, y), F.p(X + 0.75, y), 'soft'); });
@@ -2772,7 +2782,7 @@ class Component extends DCLogic {
         o.stairs = st; return o;
       },
       function () { // 7 on-site assistance: floors stacking, panel set craned up
-        const F = frame(11, 10.5, -1.4), o = mk(), fl = 4, h = 1;
+        const F = frame(9.8, 10.4, 2.95, -1.2), o = mk(), fl = 4, h = 1;
         const fp = [[-2, -1.5], [2, -1.5], [2, 1.5], [-2, 1.5]];
         for (let k = 0; k <= fl; k++) {
           o.poly(fp.map(function (q) { return F.i(q[0], k * h, q[1]); }), k === fl ? 'main' : 'soft', true);
@@ -2846,7 +2856,7 @@ class Component extends DCLogic {
     const steps = function () { return Array.from(sec.querySelectorAll('[data-step]')); };
     const TITLES = ['Drawings received', 'Shell plan prepared', 'Client approval', 'Modulation & fabrication', 'On-site assistance'];
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const narrow = function () { return innerWidth <= 900; };
+    const narrow = function () { return innerWidth <= 900 || innerHeight < 560; };
     const st = { p: 0, tp: 0, i: -1, vis: false, raf: 0, drag: 0, dragOn: false, lastX: 0, alive: true, ready: false, need: true };
     this._sh = st;
     const clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
