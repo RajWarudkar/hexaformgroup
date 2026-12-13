@@ -2576,7 +2576,7 @@
   <a href="https://wa.me/919322306383" target="_blank" rel="noopener" aria-label="WhatsApp" style="position:fixed;right:18px;bottom:18px;z-index:250;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;background:#25D366;color:#08290F;font-size:13px;font-weight:500;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);" style-hover="background:#1FB958;color:#08290F;">WhatsApp</a>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;workLayout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Staggered cards&quot;,&quot;Bento grid&quot;,&quot;Project index&quot;],&quot;default&quot;:&quot;Staggered cards&quot;,&quot;tsType&quot;:&quot;'Staggered cards' | 'Bento grid' | 'Project index'&quot;,&quot;section&quot;:&quot;Work section&quot;},&quot;contactKey&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;9193c78d-91c0-43ef-820d-72025f0e8fec&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Mail (Web3Forms keys)&quot;},&quot;careerKey&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;9193c78d-91c0-43ef-820d-72025f0e8fec&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Mail (Web3Forms keys)&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;workLayout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Staggered cards&quot;,&quot;Bento grid&quot;,&quot;Project index&quot;],&quot;default&quot;:&quot;Staggered cards&quot;,&quot;tsType&quot;:&quot;'Staggered cards' | 'Bento grid' | 'Project index'&quot;,&quot;section&quot;:&quot;Work section&quot;},&quot;contactKey&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;9193c78d-91c0-43ef-820d-72025f0e8fec&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Mail (Web3Forms keys)&quot;},&quot;careerKey&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;310b13ce-da4a-439a-85d4-3fd7361156e5&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Mail (Web3Forms keys)&quot;}}">
 class Component extends DCLogic {
   state = { fallbackHref: '', careerOpen: false, careerSent: false, careerSending: false, careerErr: '', role: 'Formwork design engineer', resumeName: '', sending: false, err: '', modal: null, wallI: 0, work: 0, sent: false, type: 'New build', fileCount: 0, fileName: '', menu: false, story: 0 };
   componentDidMount() {
@@ -2653,6 +2653,12 @@ class Component extends DCLogic {
     setTimeout(function () { size(); onScroll(); }, 700);
     this._shell3d();
     this._svAnim();
+    try {
+      const back = new URLSearchParams(location.search).get('sent');
+      if (back === 'contact') this.setState({ sent: true });
+      if (back === 'career') this.setState({ careerOpen: true, careerSent: true });
+      if (back) history.replaceState(null, '', location.pathname + location.hash);
+    } catch (e) { /* ignore */ }
     const svs = D.querySelectorAll('[data-svitem]');
     if (svs.length) {
       const svOn = (el) => { svs.forEach(function (x) { x.toggleAttribute('data-on', x === el); }); if (this._svSet && innerWidth >= 760) this._svSet(Array.prototype.indexOf.call(svs, el)); };
@@ -3411,6 +3417,20 @@ class Component extends DCLogic {
     fd.forEach(function (v, k) { if (!(v instanceof File) && k.charAt(0) !== '_') lines.push(k + ': ' + v); });
     const href = 'mailto:' + to + '?subject=' + encodeURIComponent(fd.get('_subject') || 'Website enquiry') + '&body=' + encodeURIComponent(lines.join('\n'));
     const fail = (msg) => { const o = { fallbackHref: href }; o[sendKey] = false; o[errKey] = msg; this.setState(o); };
+    const upl = []; fd.forEach(function (v, k) { if (v instanceof File && v.size > 0) upl.push([k, v]); });
+    if (upl.length && typeof DataTransfer !== 'undefined') {
+      try {
+        // files: send as a normal page post to FormSubmit, which delivers attachments free
+        const f2 = document.createElement('form');
+        f2.method = 'POST'; f2.enctype = 'multipart/form-data'; f2.action = 'https://formsubmit.co/' + to; f2.style.display = 'none';
+        const add = function (k, v) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f2.appendChild(i); };
+        fd.forEach(function (v, k) { if (!(v instanceof File)) add(k, v); });
+        add('_next', location.href.split('#')[0].split('?')[0] + '?sent=' + (doneKey === 'sent' ? 'contact#contact' : 'career#careers'));
+        const by = {}; upl.forEach(function (u) { (by[u[0]] = by[u[0]] || []).push(u[1]); });
+        Object.keys(by).forEach(function (k) { const dt = new DataTransfer(); by[k].forEach(function (x) { dt.items.add(x); }); const i = document.createElement('input'); i.type = 'file'; i.name = k; if (by[k].length > 1) i.multiple = true; i.files = dt.files; f2.appendChild(i); });
+        document.body.appendChild(f2); f2.submit(); return;
+      } catch (e) { /* fall back to the online form below */ }
+    }
     if (!key) { fail('Online sending is not set up yet.'); return; }
     ['_template', '_captcha', '_replyto'].forEach(function (k) { fd.delete(k); });
     fd.set('subject', fd.get('_subject')); fd.delete('_subject');
