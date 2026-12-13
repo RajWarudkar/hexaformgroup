@@ -2060,6 +2060,10 @@
     [data-step]:last-child{min-height:46svh;}
     [data-step] [data-sd]{grid-template-rows:1fr !important;}
     [data-shok]{top:auto !important;bottom:64px;}
+    [data-shstats]{top:auto !important;bottom:26px;max-width:none !important;font-size:11px !important;gap:2px 12px !important;}
+    [data-shstats][style*="opacity: 1"] ~ [data-shlegend],[data-shlegend]{transition:opacity 300ms;}
+    [data-shcall] [data-lb]{font-size:11px !important;padding:4px 8px !important;bottom:20px !important;}
+    [data-shcall] [data-ln2]{height:16px !important;}
   }
   [data-mtag]{background:rgba(32,32,35,.92) !important;border:1px solid rgba(255,255,255,.12);}
   @media (max-width:760px){
@@ -2219,11 +2223,13 @@
         </sc-for>
       </div>
       <div data-shellbox="1" style="grid-area:box;position:relative;min-height:0;overflow:hidden;">
+        <div data-shcall="1" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;"></div>
         <canvas data-shellcv="1" role="img" aria-label="3D animation of a building floor being formed in aluminium formwork, from drawings to a cast slab" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;"></canvas>
         <div style="position:absolute;top:18px;left:20px;display:grid;gap:3px;pointer-events:none;">
           <span data-shn="1" style="font-size:12px;color:#2F6BFF;font-variant-numeric:tabular-nums;">Stage 01 / 05</span>
           <span data-sht="1" style="font-size:16px;font-weight:500;letter-spacing:-0.02em;">Drawings received</span>
         </div>
+        <div data-shstats="1" style="position:absolute;top:66px;left:20px;z-index:2;display:flex;flex-wrap:wrap;gap:4px 14px;max-width:340px;font-size:12px;color:#7A7A75;opacity:0;transition:opacity 400ms;font-variant-numeric:tabular-nums;pointer-events:none;"></div>
         <div data-shlegend="1" style="position:absolute;top:20px;right:20px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px;pointer-events:none;font-size:12px;color:#5A5A55;">
           <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#C9CFD8;border:1px solid #9AA3AF;"></span>Aluminium panel</span>
           <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#7EA2FF;border:1px solid #2F6BFF;"></span>Filler / special</span>
@@ -2997,7 +3003,74 @@ class Component extends DCLogic {
         }
         up2.material.opacity = 0.7 * clamp((sE - 0.6) / 0.3, 0, 1); up2.visible = up2.material.opacity > 0.01;
         renderer.render(scene, cam);
+        overlay(p);
       };
+
+      // ---------- callouts + live counters ----------
+      const cwrap = q('[data-shcall]'), stats = q('[data-shstats]');
+      const V3 = new THREE.Vector3();
+      const near = function (L, f) { let b = null, bd = 1e9; L.forEach(function (o) { const d = f(o); if (d < bd) { bd = d; b = o; } }); return b; };
+      const stdP = near(wp, function (o) { return (o.sp || o.nz !== 1 || o.z < 4.5 || o.sy < 2.5) ? 1e9 : Math.abs(o.x + 4.6); });
+      const spP = near(wp, function (o) { return (!o.sp || o.nz !== 1 || o.z < 4.5) ? 1e9 : Math.abs(o.x - 1); });
+      const dkP = near(dp, function (o) { return Math.abs(o.x - 4.6) + Math.abs(o.z + 2.2); });
+      const wn = wins[0], dr = doors[1] || doors[0];
+      const CL = [
+        [0.3, 1.1, [0, 0, 6.0], '14.0 m'],
+        [0.3, 1.1, [8.0, 0, 0], '9.0 m'],
+        [0.5, 1.1, [dr.h[0], 0, dr.h[1]], 'Door swing'],
+        [1.35, 2.2, [2.5, H, -2.4], '200 mm shear wall'],
+        [1.5, 2.2, [(wn.a[0] + wn.b[0]) / 2, 1.5, (wn.a[1] + wn.b[1]) / 2], 'Window opening'],
+        [1.65, 2.25, [7.1, FH, 4.6], '150 mm slab edge'],
+        [3.3, 4.02, stdP ? [stdP.x, stdP.y + 0.6, stdP.z] : [0, 0, 0], 'Wall panel, 600 mm'],
+        [3.42, 4.02, spP ? [spP.x, spP.y + 0.3, spP.z] : [0, 0, 0], 'Filler panel'],
+        [3.62, 4.06, dkP ? [dkP.x, H, dkP.z] : [0, 0, 0], 'Deck panels on props'],
+        [4.25, 4.66, [1.5, FH, 0.5], 'Slab poured'],
+        [4.72, 5.1, [-4.6, FH + H, 4.55], 'Panels moved up a floor'],
+        [4.78, 5.1, [-4.6, 0.9, 4.62], 'Cast walls, panels stripped']
+      ].filter(function (c) { return c[2]; });
+      const cel = CL.map(function (c) {
+        const e = D.createElement('div');
+        e.style.cssText = 'position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;transition:opacity 250ms;';
+        e.innerHTML = '<span style="position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#FFFFFF;border:2px solid #2F6BFF;box-sizing:border-box;box-shadow:0 0 0 4px rgba(47,107,255,.15);"></span>' +
+          '<span data-ln2 style="position:absolute;left:0;bottom:4px;width:1px;height:26px;background:#2F6BFF;opacity:.6;"></span>' +
+          '<span data-lb style="position:absolute;bottom:30px;left:-12px;white-space:nowrap;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid rgba(11,11,12,.1);box-shadow:0 6px 18px -10px rgba(11,11,12,.35);font-size:12px;color:#0B0B0C;letter-spacing:-0.01em;"></span>';
+        e.querySelector('[data-lb]').textContent = c[3];
+        if (cwrap) cwrap.appendChild(e);
+        return e;
+      });
+      let wallVol = 0; pieces.forEach(function (pc) { wallVol += pc.len * T * (pc.y1 - pc.y0); });
+      const slabVol = 14.2 * 9.2 * SL, nSp = wp.filter(function (o) { return o.sp; }).length;
+      let lastStats = '';
+      const overlay = function (p) {
+        const w = box.clientWidth, h = box.clientHeight;
+        CL.forEach(function (c, i) {
+          const a = clamp((p - c[0]) / 0.12, 0, 1) * (1 - clamp((p - (c[1] - 0.12)) / 0.12, 0, 1));
+          const e = cel[i];
+          if (a <= 0.01) { if (e.style.opacity !== '0') e.style.opacity = '0'; return; }
+          V3.set(c[2][0], c[2][1], c[2][2]).project(cam);
+          if (V3.z > 1) { e.style.opacity = '0'; return; }
+          const x = (V3.x * 0.5 + 0.5) * w, y = (-V3.y * 0.5 + 0.5) * h;
+          const lb = e.firstChild.nextSibling.nextSibling;
+          lb.style.left = x > w - 170 ? 'auto' : '-12px'; lb.style.right = x > w - 170 ? '-12px' : 'auto';
+          e.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+          e.style.opacity = a.toFixed(3);
+        });
+        if (!stats) return;
+        const sD = seg(p, 3), sE = seg(p, 4);
+        let pw = 0, ps = 0, pd = 0, cv = 0;
+        wp.forEach(function (o) { if ((sD - o.d * 0.5) / 0.38 >= 0.98) { pw++; if (o.sp) ps++; } });
+        dp.forEach(function (o) { if ((sD - 0.32 - o.d * 0.4) / 0.3 >= 0.98) pd++; });
+        pieces.forEach(function (pc) { cv += pc.len * T * (pc.y1 - pc.y0) * ease((sE * 2.6 - pc.d * 0.6) / 0.6); });
+        cv += slabVol * ease((sE - 0.3) / 0.25);
+        const s = '<span>Wall panels <b style="color:#0B0B0C;font-weight:500;">' + pw + '</b>/' + wp.length + '</span>' +
+          '<span>Fillers <b style="color:#2F6BFF;font-weight:500;">' + ps + '</b>/' + nSp + '</span>' +
+          '<span>Deck panels <b style="color:#0B0B0C;font-weight:500;">' + pd + '</b>/' + dp.length + '</span>' +
+          '<span>Concrete <b style="color:#0B0B0C;font-weight:500;">' + cv.toFixed(1) + '</b> m³</span>';
+        if (s !== lastStats) { stats.innerHTML = s; lastStats = s; }
+        stats.style.opacity = p > 3.02 ? '1' : '0';
+        const lg = q('[data-shlegend]'); if (lg) lg.style.opacity = (narrow() && p > 3.02) ? '0' : '1';
+      };
+      void wallVol;
 
       // drag to turn (desktop pointer only)
       const pd = function (e) { if (e.pointerType !== 'mouse') return; st.dragOn = true; st.lastX = e.clientX; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; };
