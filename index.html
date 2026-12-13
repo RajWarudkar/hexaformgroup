@@ -2048,10 +2048,11 @@
   [data-shok]{opacity:0;transform:translate(-50%,10px) scale(.94);transition:opacity 500ms,transform 600ms cubic-bezier(.16,1,.3,1);}
   [data-shok][data-on]{opacity:1;transform:translate(-50%,0) scale(1);}
   [data-shellbox][data-fallback] canvas{display:none;}
+  [data-shellcv]{-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 12%,#000 88%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 10%,#000 86%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0%,#000 12%,#000 88%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 10%,#000 86%,transparent 100%);mask-composite:intersect;}
   @media (max-width:900px){
     [data-shell]{height:auto !important;}
     [data-shellpin]{position:relative !important;top:auto !important;height:auto !important;grid-template-columns:minmax(0,1fr) !important;grid-template-rows:auto !important;grid-template-areas:'head' 'box' 'steps' !important;row-gap:28px;padding:clamp(72px,12vh,120px) 20px clamp(56px,10vh,96px) !important;}
-    [data-shellbox]{position:sticky !important;top:66px;align-self:start;height:46svh;min-height:280px;z-index:2;box-shadow:0 18px 40px -28px rgba(0,0,0,.35);}
+    [data-shellbox]{position:sticky !important;top:66px;align-self:start;height:46svh;min-height:280px;z-index:2;background:#F5F5F2;}
     [data-shlegend]{top:auto !important;bottom:28px;right:auto !important;left:20px;justify-content:flex-start !important;font-size:11px !important;}
     [data-shhint]{display:none;}
     [data-shsteps]{align-self:start !important;}
@@ -2217,7 +2218,7 @@
           </div>
         </sc-for>
       </div>
-      <div data-shellbox="1" style="grid-area:box;position:relative;min-height:0;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#FCFCFA 0%,#F0EFEA 100%);border:1px solid rgba(11,11,12,.08);">
+      <div data-shellbox="1" style="grid-area:box;position:relative;min-height:0;overflow:hidden;">
         <canvas data-shellcv="1" role="img" aria-label="3D animation of a building floor being formed in aluminium formwork, from drawings to a cast slab" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;"></canvas>
         <div style="position:absolute;top:18px;left:20px;display:grid;gap:3px;pointer-events:none;">
           <span data-shn="1" style="font-size:12px;color:#2F6BFF;font-variant-numeric:tabular-nums;">Stage 01 / 05</span>
@@ -2678,7 +2679,7 @@ class Component extends DCLogic {
     const fallback = function () {
       box.setAttribute('data-fallback', '');
       const h = D.querySelector('[data-hero]');
-      if (h && h.src) box.style.background = 'url("' + h.src + '") center 70%/contain no-repeat, linear-gradient(180deg,#FCFCFA,#F0EFEA)';
+      if (h && h.src) box.style.background = 'url("' + h.src + '") center 70%/contain no-repeat';
     };
     const tick = function () {
       if (!st.alive) return;
