@@ -1976,6 +1976,10 @@
   [data-sketch].in path:nth-child(7){transition-delay:700ms;}
   [data-sketch].in path:nth-child(n+8){transition-delay:1100ms;}
   [data-hero].on{opacity:1 !important;transform:none !important;}
+  section#work.gal-on [data-gal]{display:block !important;}
+  section#work.gal-on [data-gal] ~ *{display:none !important;}
+  section#work.gal-on{padding-bottom:0 !important;}
+  @media (max-width:760px){ [data-galhint]{display:none;} }
   section#top.hxi [data-heroin] > div > :not(h1){opacity:0;transform:translateY(14px);transition:opacity 700ms ease,transform 900ms cubic-bezier(.16,1,.3,1);}
   section#top.hxi.go [data-heroin] > div > :not(h1){opacity:1;transform:none;}
   section#top.hxi.go [data-heroin] > div > p{transition-delay:380ms;}
@@ -2279,6 +2283,18 @@
         </div>
         <p data-rv="1" style="margin:0;max-width:40ch;justify-self:end;font-size:16px;line-height:1.65;color:#8A8A85;">Residential towers, commercial blocks and low-rise clusters across India — designed here, poured there.</p>
       </div>
+        <div data-gal="1" style="display:none;position:relative;width:100vw;margin-left:calc(50% - 50vw);">
+          <div data-galstage="1" style="position:sticky;top:0;height:100vh;overflow:hidden;">
+            <canvas data-galcv="1" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:pan-y;"></canvas>
+            <div style="position:absolute;left:max(clamp(20px,4vw,64px), calc((100% - 1600px) / 2));bottom:clamp(28px,6vh,56px);display:grid;gap:6px;pointer-events:none;">
+              <span data-galn="1" style="font-size:13px;color:#8FB0FF;font-variant-numeric:tabular-nums;">01 / 12</span>
+              <span data-galt="1" style="font-size:clamp(22px,2.2vw,32px);letter-spacing:-0.03em;color:#F5F5F2;"></span>
+              <span data-gall="1" style="font-size:14px;color:#8A8A85;"></span>
+            </div>
+            <div data-galhint="1" style="position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:clamp(28px,6vh,56px);font-size:13px;color:#8A8A85;pointer-events:none;transition:opacity 400ms;">Scroll to walk the gallery · click a project to open</div>
+            <div data-galbtns="1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);"></div>
+          </div>
+        </div>
       <sc-if value="{{ workWall }}" hint-placeholder-val="{{ true }}">
       <div data-wall="1" style="width:100%;">
         <div data-walltrack="1" style="display:flex;gap:16px;align-items:flex-start;justify-content:center;">
@@ -2659,6 +2675,7 @@ class Component extends DCLogic {
     setTimeout(function () { size(); onScroll(); }, 700);
     this._shell3d();
     this._svAnim();
+    this._gallery();
     try {
       const back = new URLSearchParams(location.search).get('sent');
       if (back === 'contact') this.setState({ sent: true });
@@ -2765,6 +2782,163 @@ class Component extends DCLogic {
     setTimeout(function () { if (!t0 && D.visibilityState !== 'hidden') finish(); }, 4000);
     this._heroIntroStop = finish;
     return true;
+  }
+  _gallery() {
+    const D = document, sec = D.querySelector('section#work'), wrap = D.querySelector('[data-gal]'), cv = D.querySelector('[data-galcv]');
+    if (!sec || !wrap || !cv || this._gl) return;
+    const self = this, items = (this._galItems || []).slice();
+    if (!items.length) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const q = function (s) { return wrap.querySelector(s); };
+    const ui = { n: q('[data-galn]'), t: q('[data-galt]'), l: q('[data-gall]'), hint: q('[data-galhint]'), btns: q('[data-galbtns]') };
+    const st = { alive: true, vis: false, raf: 0, p: 0, cur: -1, hov: -1, fly: null, ready: false, down: null };
+    this._gl = st;
+    const clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+    const ease = function (t) { t = clamp(t, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    const narrow = function () { return innerWidth <= 760; };
+    const sizeWrap = function () { wrap.style.height = Math.round(innerHeight * (1 + items.length * 0.3)) + 'px'; };
+    const progress = function () { const r = wrap.getBoundingClientRect(), tot = r.height - innerHeight; return tot > 0 ? clamp(-r.top / tot, 0, 1) : 0; };
+    if (ui.btns) items.forEach(function (it, i) { const b = D.createElement('button'); b.type = 'button'; b.textContent = 'Open project: ' + it.t; b.addEventListener('click', function () { self.openProject(i); }); ui.btns.appendChild(b); });
+    const io = new IntersectionObserver(function (es) { st.vis = es[0].isIntersecting; if (st.vis && st.ready && !st.raf) st.raf = requestAnimationFrame(tick); }, { rootMargin: '100px 0px' });
+    const lio = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      lio.disconnect();
+      const go = function () { try { build(window.THREE); } catch (e) { console.warn('[gallery]', e); } };
+      if (window.THREE) return go();
+      const ex = D.querySelector('script[src*="three@0.158.0"]');
+      if (ex) { ex.addEventListener('load', go); return; }
+      const s = D.createElement('script'); s.src = 'https://unpkg.com/three@0.158.0/build/three.min.js'; s.async = true; s.onload = go; D.head.appendChild(s);
+    }, { rootMargin: '1200px 0px' });
+    lio.observe(sec);
+    let tick = function () {};
+    this._glDispose = function () { st.alive = false; cancelAnimationFrame(st.raf); io.disconnect(); lio.disconnect(); if (st.dispose) st.dispose(); };
+
+    function build(THREE) {
+      if (!st.alive) return;
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return; }
+      sec.classList.add('gal-on'); sizeWrap();
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, narrow() ? 1.5 : 1.75));
+      renderer.setClearColor(0x0b0b0c, 1);
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.Fog(0x0b0b0c, 7, 27);
+      const cam = new THREE.PerspectiveCamera(52, 1, 0.1, 80);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1a1e, 1.1));
+      const lamp = new THREE.PointLight(0xfff6ea, 60, 22, 1.4); scene.add(lamp);
+      const RW = 20, RI = 12.5, RC = 16.2, Y0 = -1.7, Y1 = 3.0, N = items.length, A0 = 0.5, DA = 0.205;
+      const P = function (th, r, y) { return new THREE.Vector3(r * Math.sin(th), y, r * Math.cos(th)); };
+      const span = A0 + (N + 1) * DA;
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x232327, roughness: 0.92, side: THREE.BackSide });
+      const wall = new THREE.Mesh(new THREE.CylinderGeometry(RW, RW, Y1 - Y0, 200, 1, true, -0.4, span + 0.8), wallMat); wall.position.y = (Y0 + Y1) / 2; scene.add(wall);
+      const inner = new THREE.Mesh(new THREE.CylinderGeometry(RI, RI, Y1 - Y0, 160, 1, true, -0.4, span + 0.8), new THREE.MeshStandardMaterial({ color: 0x1b1b1e, roughness: 0.95 })); inner.position.y = (Y0 + Y1) / 2; scene.add(inner);
+      const floor = new THREE.Mesh(new THREE.RingGeometry(RI, RW, 200, 1), new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.55, metalness: 0.25 }));
+      floor.rotation.x = -Math.PI / 2; floor.position.y = Y0; scene.add(floor);
+      const ceil = new THREE.Mesh(floor.geometry, new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 1, side: THREE.DoubleSide })); ceil.rotation.copy(floor.rotation); ceil.position.y = Y1; scene.add(ceil);
+      const canvasTex = function (w, h, draw) { const c = D.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+      const archTex = canvasTex(256, 384, function (g, w, h) {
+        const r = w / 2; g.beginPath(); g.moveTo(0, h); g.lineTo(0, r); g.arc(r, r, r, Math.PI, 0); g.lineTo(w, h); g.closePath();
+        const gr = g.createRadialGradient(w / 2, h * 0.42, 10, w / 2, h * 0.45, h * 0.62); gr.addColorStop(0, 'rgba(70,70,78,1)'); gr.addColorStop(0.6, 'rgba(46,46,52,1)'); gr.addColorStop(1, 'rgba(36,36,40,1)');
+        g.fillStyle = gr; g.fill();
+      });
+      const archGeo = new THREE.PlaneGeometry(2.7, 4.05), archMat = new THREE.MeshBasicMaterial({ map: archTex, transparent: true, fog: true });
+      const ldr = new THREE.TextureLoader();
+      const groups = [], hits = [];
+      const font = '"Geist", ui-sans-serif, system-ui, sans-serif';
+      items.forEach(function (it, i) {
+        const th = A0 + i * DA, g = new THREE.Group();
+        g.position.copy(P(th, RW - 0.02, 0)); g.rotation.y = th + Math.PI; scene.add(g);
+        const arch = new THREE.Mesh(archGeo, archMat); arch.position.set(0, 0.42, 0); g.add(arch);
+        const art = new THREE.Group(); art.position.set(0, 0.55, 0.05); g.add(art);
+        const mount = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 2.4), new THREE.MeshBasicMaterial({ color: 0xedebe6 })); art.add(mount);
+        const photo = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.2), new THREE.MeshBasicMaterial({ color: 0x2a2a2e })); photo.position.z = 0.01; art.add(photo);
+        ldr.load(it.img, function (tex) {
+          tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+          const ar = tex.image.width / tex.image.height, w = ar >= 0.77 ? 1.7 : 2.2 * ar, h = ar >= 0.77 ? 1.7 / ar : 2.2;
+          photo.geometry.dispose(); photo.geometry = new THREE.PlaneGeometry(w, h);
+          mount.geometry.dispose(); mount.geometry = new THREE.PlaneGeometry(w + 0.16, h + 0.16);
+          photo.material.color.set(0xffffff); photo.material.map = tex; photo.material.needsUpdate = true; st.need = true;
+        });
+        const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.39), new THREE.MeshBasicMaterial({ map: canvasTex(512, 160, function (c, w, h) {
+          c.fillStyle = '#EDEBE6'; c.fillRect(0, 0, w, h);
+          c.fillStyle = '#2F6BFF'; c.font = '500 26px ' + font; c.fillText((i < 9 ? '0' : '') + (i + 1), 26, 48);
+          c.fillStyle = '#0B0B0C'; c.font = '500 40px ' + font; c.fillText(it.t.length > 18 ? it.t.slice(0, 17) + '…' : it.t, 26, 98);
+          c.fillStyle = '#6E6E6A'; c.font = '400 26px ' + font; c.fillText(it.loc || 'India', 26, 138);
+        }) }));
+        lab.position.set(-0.2, -1.17, 0.05); g.add(lab);
+        photo.userData.i = i; mount.userData.i = i; hits.push(photo, mount);
+        groups.push({ g: g, art: art, th: th, s: 1 });
+      });
+      const title = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), new THREE.MeshBasicMaterial({ map: canvasTex(650, 400, function (c, w, h) {
+        c.fillStyle = '#EDEBE6'; c.fillRect(0, 0, w, h);
+        c.fillStyle = '#0B0B0C'; c.font = '500 64px ' + font; c.fillText('Selected', 44, 120); c.fillText('work', 44, 190);
+        c.fillStyle = '#6E6E6A'; c.font = '400 28px ' + font; c.fillText(N + ' projects across India', 44, 300);
+        c.fillStyle = '#2F6BFF'; c.fillRect(44, 330, 64, 4);
+      }) }));
+      { const th = A0 - DA * 1.05, tp = P(th, RW - 0.03, 0.45); title.position.copy(tp); title.rotation.y = th + Math.PI; scene.add(title); }
+      // camera path
+      const thS = A0 - DA * 2.9, thE = A0 + (N - 1) * DA - DA * 1.6;
+      const pathAt = function (p) {
+        const th = thS + (thE - thS) * p, look = narrow() ? 0.33 : 0.42;
+        return { pos: P(th, narrow() ? RC - 0.6 : RC, 0.25), tgt: P(th + look, RW - 1, 0.3), th: th };
+      };
+      const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
+      const focusAt = function (i) { const th = groups[i].th; return { pos: P(th, RW - (narrow() ? 4.4 : 3.6), 0.55), tgt: P(th, RW, 0.55) }; };
+      const resize = function () { const w = wrap.clientWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.8 ? 68 : 52; cam.updateProjectionMatrix(); st.need = true; };
+      addEventListener('resize', function () { sizeWrap(); resize(); }); resize();
+      const ray = new THREE.Raycaster(), mv = new THREE.Vector2();
+      const pick = function (e) {
+        const r = cv.getBoundingClientRect(); mv.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        ray.setFromCamera(mv, cam); const h = ray.intersectObjects(hits, false)[0]; return h ? h.object.userData.i : -1;
+      };
+      const onMove = function (e) { if (st.fly || e.pointerType === 'touch') return; const i = pick(e); if (i !== st.hov) { st.hov = i; cv.style.cursor = i >= 0 ? 'pointer' : ''; } };
+      const onDown = function (e) { st.down = { x: e.clientX, y: e.clientY, t: performance.now() }; };
+      const onUp = function (e) {
+        const d = st.down; st.down = null; if (!d || st.fly) return;
+        if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || performance.now() - d.t > 600) return;
+        const i = pick(e); if (i < 0) return;
+        if (reduce) { self.openProject(i); return; }
+        st.fly = { i: i, t0: performance.now(), from: { pos: cam.position.clone(), tgt: st.look.clone() }, to: focusAt(i), stage: 'in' };
+      };
+      cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointerup', onUp);
+      cv.addEventListener('pointerleave', function () { st.hov = -1; cv.style.cursor = ''; });
+      st.look = new THREE.Vector3();
+      const setUI = function (i) {
+        if (i === st.cur) return; st.cur = i; const it = items[i];
+        if (ui.n) ui.n.textContent = (i < 9 ? '0' : '') + (i + 1) + ' / ' + (N < 10 ? '0' : '') + N;
+        if (ui.t) ui.t.textContent = it.t; if (ui.l) ui.l.textContent = it.loc || 'India';
+      };
+      tick = function () {
+        if (!st.alive) return;
+        const tp = progress();
+        st.p = reduce ? tp : st.p + (tp - st.p) * 0.1;
+        const now = performance.now(), base = pathAt(st.p);
+        let pos = base.pos, tgt = base.tgt;
+        if (st.fly) {
+          const f = st.fly, k = ease((now - f.t0) / 900);
+          if (f.stage === 'in') {
+            pos = tmpP.copy(f.from.pos).lerp(f.to.pos, k); tgt = tmpT.copy(f.from.tgt).lerp(f.to.tgt, k);
+            if (k >= 1) { f.stage = 'open'; self.openProject(f.i); }
+          } else if (f.stage === 'open') {
+            pos = f.to.pos; tgt = f.to.tgt;
+            if (self.state.modal == null) { f.stage = 'out'; f.t0 = now; }
+          } else {
+            pos = tmpP.copy(f.to.pos).lerp(base.pos, k); tgt = tmpT.copy(f.to.tgt).lerp(base.tgt, k);
+            if (k >= 1) st.fly = null;
+          }
+        }
+        cam.position.copy(pos); st.look.copy(tgt); cam.lookAt(tgt);
+        lamp.position.copy(cam.position).add(new THREE.Vector3(0, 1.2, 0));
+        groups.forEach(function (o, i) { const s = (i === st.hov && !st.fly) ? 1.045 : 1; o.s += (s - o.s) * 0.15; o.art.scale.setScalar(o.s); });
+        let best = 0, bd = 1e9; groups.forEach(function (o, i) { const d = Math.abs(o.th - (base.th + 0.3)); if (d < bd) { bd = d; best = i; } }); setUI(st.fly ? st.fly.i : best);
+        if (ui.hint) ui.hint.style.opacity = st.p < 0.04 ? '1' : '0';
+        renderer.render(scene, cam);
+        st.raf = st.vis ? requestAnimationFrame(tick) : 0;
+      };
+      st.dispose = function () { scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); renderer.dispose(); };
+      st.ready = true; st.p = progress();
+      io.observe(wrap);
+      if (!st.raf) st.raf = requestAnimationFrame(tick);
+    }
   }
   _svAnim() {
     const D = document, wrap = D.querySelector('[data-svanim]'), cv = D.querySelector('[data-svcv]');
@@ -3496,6 +3670,7 @@ class Component extends DCLogic {
     if (this._shDispose) this._shDispose();
     if (this._svio) this._svio.disconnect();
     if (this._svaDispose) this._svaDispose();
+    if (this._glDispose) this._glDispose();
     if (this._heroIntroStop) this._heroIntroStop();
     clearInterval(this._t);
     if (this._io) this._io.disconnect();
@@ -3555,6 +3730,7 @@ class Component extends DCLogic {
     const PROJ = [['Virar Garden','','Aluminium','Shell plan'],['Malad','Mumbai, Maharashtra','Aluminium','Modulation'],['Assam Police Bhavan','Assam','Refurbished','Redesign'],['NCR Site','Delhi NCR','Aluminium','Full package'],['Upper Noida','Uttar Pradesh','Refurbished','Fabrication'],['Panvel','Maharashtra','Aluminium','Shell plan'],['Punawale','Pune, Maharashtra','Aluminium','Modulation'],['Parcet','Pune, Maharashtra','Aluminium','Fabrication'],['Hinjewadi','Pune, Maharashtra','Aluminium','Full package'],['Sarjapur','Karnataka','Aluminium','Staircase design'],['Sewari','Mumbai, Maharashtra','Aluminium','Shell plan'],['Powai','Mumbai, Maharashtra','Aluminium','Full package']];
     const ph = function (n) { return 'assets/projects/ph-' + (n < 10 ? '0' : '') + n + '.webp'; };
     const PH = [[14,15,16,12],[17,18,22,47],[53,54,25,26],[41,42,43,40],[28,5,9,10],[44,45,46,13],[1,2,3,4,52],[11,19,20,27,51],[6,7,8,21,48],[37,38,39,32,49],[29,30,31,33,50],[34,35,36,24,23]].map(function (g) { return g.map(ph); });
+    this._galItems = PROJ.map(function (x, i) { const im = PH[i][0].replace('/ph-', '/t-'); return { t: x[0], loc: x[1], img: window.__hx ? window.__hx(im) : im }; });
     const self = this;
     const clients = [['Shapoorji Pallonji', 'shapoorji-pallonji', 69], ['Godrej Properties', 'godrej-properties', 43], ['Lodha', 'lodha', 45], ['Hiranandani', 'hiranandani', 65], ['Runwal Group', 'runwal-group', 84], ['Omkar', 'omkar', 84], ['ANP Corp', 'anp-corp', 68]].map(function (x) {
       return { name: x[0], logo: window.__hx('assets/clients/' + x[1] + '.png'), h: x[2], noLogo: false };
